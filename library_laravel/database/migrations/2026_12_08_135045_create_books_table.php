@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('books', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('category_id')->constrained()->restrictOnDelete();
             $table->string("name_ar");
             $table->string("name_en");
             $table->string("author_ar");
@@ -21,7 +22,6 @@ return new class extends Migration
             $table->text("description_en")->nullable();
             $table->unsignedInteger("price");
             $table->unsignedInteger("quantity");
-
             $table->timestamps();
         });
     }

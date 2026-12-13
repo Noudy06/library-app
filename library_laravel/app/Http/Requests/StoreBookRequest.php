@@ -31,7 +31,7 @@ class StoreBookRequest extends FormRequest
             'description_ar' => ['nullable', 'string'],
             'price' => ['required','integer', 'min:0'],
             'quantity' => ['required','integer', 'min:0'],
-
+            'category_id' => ['required', 'integer', 'exists:categories,id']
 
         ];
     }

@@ -7,20 +7,13 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateBookRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     * The role:librarian middleware on the route does the checking.
-     */
+
     public function authorize(): bool
     {
         return true;
     }
 
     /**
-     * Same rules as StoreBookRequest, with "sometimes" instead of "required":
-     * a field is only checked if the app sent it, so an edit can change
-     * just the price or just the quantity.
-     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
@@ -34,6 +27,8 @@ class UpdateBookRequest extends FormRequest
             'description_ar' => ['nullable', 'string'],
             'price' => ['sometimes', 'integer', 'min:0'],
             'quantity' => ['sometimes', 'integer', 'min:0'],
+            'category_id' => ['sometimes', 'integer', 'exists:categories,id']
+
         ];
     }
 }
