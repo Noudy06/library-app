@@ -7,6 +7,11 @@ import 'login_screen.dart';
 import 'book.dart';
 import 'book_service.dart';
 import 'token_storage.dart';
+import 'cart_screen.dart';
+import 'orders_screen.dart';
+import 'cart_item.dart';
+import 'favorites_screen.dart';
+import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final bool isArabic;
@@ -227,15 +232,29 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-                _nav(Icons.home, _t['home']!, true),
-                ValueListenableBuilder<List<Book>>(
-                  valueListenable: AppState.cart,
-                  builder: (_, c, __) => _nav(Icons.collections_bookmark, '${_t['cart']} (${c.length})', false),
-                ),
-                _nav(Icons.shopping_cart, _t['orders']!, false),
-                _nav(Icons.star, _t['fav']!, false),
-                _nav(Icons.settings, _t['settings']!, false),
-              ]),
+                        _nav(Icons.home, _t['home']!, true),
+                        ValueListenableBuilder<List<CartItem>>(
+                          valueListenable: AppState.cart,
+                          builder: (_, c, __) => _nav(
+                            Icons.collections_bookmark,
+                            '${_t['cart']} (${c.length})',
+                            false,
+                            onTap: () => Navigator.push(context,
+                                MaterialPageRoute(builder: (_) => CartScreen(isArabic: _isArabic))),
+                          ),
+                        ),
+                        _nav(Icons.shopping_cart, _t['orders']!, false,
+                            onTap: () => Navigator.push(context,
+                                MaterialPageRoute(builder: (_) => OrdersScreen(isArabic: _isArabic)))),
+                        _nav(Icons.star, _t['fav']!, false,
+                            onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (_) => FavoritesScreen(isArabic: _isArabic)))),
+                        _nav(Icons.settings, _t['settings']!, false,
+                            onTap: () => Navigator.push(context,
+                                MaterialPageRoute(builder: (_) => SettingsScreen(isArabic: _isArabic)))),
+                      ]),
             ),
           ),
         ),
@@ -243,17 +262,19 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _nav(IconData icon, String label, bool on) => InkWell(
+  Widget _nav(IconData icon, String label, bool on, {VoidCallback? onTap}) => InkWell(
     onTap: on
         ? null
-        : () => ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(_t['soon']!))),
+        : (onTap ??
+            () => ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(_t['soon']!)))),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, color: on ? AppColors.gold : AppColors.cream),
         Text(label,
-            style: TextStyle(fontSize: 11, color: on ? AppColors.gold : AppColors.cream)),
+            style: TextStyle(
+                fontSize: 11, color: on ? AppColors.gold : AppColors.cream)),
       ]),
     ),
   );
