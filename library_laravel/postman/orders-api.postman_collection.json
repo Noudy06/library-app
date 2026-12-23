@@ -1,0 +1,1329 @@
+{
+  "info": {
+    "_postman_id": "7f3c9b2a-8d41-4e6a-9b12-5c8e2a1f4d09",
+    "name": "Library API - Orders Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const f = (days) => { const d = new Date(); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10); };",
+          "pm.collectionVariables.set('returnDate', f(7));",
+          "pm.collectionVariables.set('returnDate2', f(8));",
+          "pm.collectionVariables.set('farDate', f(60));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Login as librarian",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "const b = pm.response.json();",
+              "const t = (b.data && b.data.token) || b.token;",
+              "pm.test(\"got librarian token\", () => pm.expect(t).to.be.a(\"string\"));",
+              "pm.collectionVariables.set(\"token\", t);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/auth/login",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"login\": \"0999999999\",\n  \"password\": \"password123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "2. Login as borrower",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "const b = pm.response.json();",
+              "const t = (b.data && b.data.token) || b.token;",
+              "pm.test(\"got borrower token\", () => pm.expect(t).to.be.a(\"string\"));",
+              "pm.collectionVariables.set(\"borrowerToken\", t);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/auth/login",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"login\": \"0988888888\",\n  \"password\": \"Password@1234\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "3. Create order without token -> 401",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"location\": \"دمشق\",\n  \"payment_method\": \"cash\",\n  \"items\": [\n    {\n      \"book_id\": {{bookId}},\n      \"quantity\": 1,\n      \"return_date\": \"{{returnDate}}\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "4. Librarian creates order -> 403",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"location\": \"دمشق\",\n  \"payment_method\": \"cash\",\n  \"items\": [\n    {\n      \"book_id\": {{bookId}},\n      \"quantity\": 1,\n      \"return_date\": \"{{returnDate}}\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "5. Return date > 30 days -> 422",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"return_date error\", () => pm.expect(pm.response.json().errors).to.have.property(\"items.0.return_date\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"location\": \"دمشق\",\n  \"payment_method\": \"cash\",\n  \"items\": [\n    {\n      \"book_id\": {{bookId}},\n      \"quantity\": 1,\n      \"return_date\": \"{{farDate}}\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "6. Duplicate book_id in items -> 422",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"distinct book_id error\", () => { const keys = Object.keys(pm.response.json().errors); pm.expect(keys.some(k => k.endsWith(\".book_id\"))).to.be.true; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"location\": \"دمشق\",\n  \"payment_method\": \"cash\",\n  \"items\": [\n    {\n      \"book_id\": {{bookId}},\n      \"quantity\": 1,\n      \"return_date\": \"{{returnDate}}\"\n    },\n    {\n      \"book_id\": {{bookId}},\n      \"quantity\": 1,\n      \"return_date\": \"{{returnDate2}}\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "7. Quantity exceeds stock -> 422",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"location\": \"دمشق\",\n  \"payment_method\": \"cash\",\n  \"items\": [\n    {\n      \"book_id\": {{bookId}},\n      \"quantity\": 999,\n      \"return_date\": \"{{returnDate}}\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "8. Create valid order -> 201",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+              "const body = pm.response.json(); const payload = (body && body.data !== undefined) ? body.data : body;",
+              "const order = payload;",
+              "pm.test(\"preparing & unpaid\", () => {",
+              "  pm.expect(order.status).to.eql(\"preparing\");",
+              "  pm.expect(order.payment_status).to.eql(\"unpaid\");",
+              "});",
+              "pm.collectionVariables.set(\"orderId\", order.id);",
+              "if (order.items && order.items.length > 0) {",
+              "  pm.collectionVariables.set(\"itemId\", order.items[0].id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"location\": \"دمشق - المزة\",\n  \"payment_method\": \"cash\",\n  \"items\": [\n    {\n      \"book_id\": {{bookId}},\n      \"quantity\": 1,\n      \"return_date\": \"{{returnDate}}\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "9. List borrower orders -> 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders?user_id=1",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders"
+          ],
+          "query": [
+            {
+              "key": "user_id",
+              "value": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "10. Invalid status filter -> 422",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders?status=abc",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders"
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "abc"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "11. Borrower changes order status -> 403",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId}}/status",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId}}",
+            "status"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"shipped\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "12. Borrower changes payment status -> 403",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId}}/payment-status",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId}}",
+            "payment-status"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"payment_status\": \"paid\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "13. Borrower cancels order -> 403",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId}}/cancel",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId}}",
+            "cancel"
+          ]
+        }
+      }
+    },
+    {
+      "name": "14. Borrower returns item -> 403",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId}}/items/{{itemId}}/return",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId}}",
+            "items",
+            "{{itemId}}",
+            "return"
+          ]
+        }
+      }
+    },
+    {
+      "name": "15. Jump preparing -> received -> 422",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId}}/status",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId}}",
+            "status"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"received\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "16. Return item while preparing -> 422",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId}}/items/{{itemId}}/return",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId}}",
+            "items",
+            "{{itemId}}",
+            "return"
+          ]
+        }
+      }
+    },
+    {
+      "name": "17. Reduce quantity to same value -> 422",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId}}/items/{{itemId}}/quantity",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId}}",
+            "items",
+            "{{itemId}}",
+            "quantity"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quantity\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "18. Update status preparing -> shipped -> 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json(); const payload = (body && body.data !== undefined) ? body.data : body;",
+              "pm.test(\"shipped\", () => pm.expect(payload.status).to.eql(\"shipped\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId}}/status",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId}}",
+            "status"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"shipped\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "19. Return item while shipped -> 422",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId}}/items/{{itemId}}/return",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId}}",
+            "items",
+            "{{itemId}}",
+            "return"
+          ]
+        }
+      }
+    },
+    {
+      "name": "20. Update payment status -> paid -> 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json(); const payload = (body && body.data !== undefined) ? body.data : body;",
+              "pm.test(\"paid\", () => pm.expect(payload.payment_status).to.eql(\"paid\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId}}/payment-status",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId}}",
+            "payment-status"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"payment_status\": \"paid\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "21. Update status shipped -> received -> 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json(); const payload = (body && body.data !== undefined) ? body.data : body;",
+              "pm.test(\"received\", () => pm.expect(payload.status).to.eql(\"received\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId}}/status",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId}}",
+            "status"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"received\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "22. Return item first time -> 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId}}/items/{{itemId}}/return",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId}}",
+            "items",
+            "{{itemId}}",
+            "return"
+          ]
+        }
+      }
+    },
+    {
+      "name": "23. Return same item again -> 422",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId}}/items/{{itemId}}/return",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId}}",
+            "items",
+            "{{itemId}}",
+            "return"
+          ]
+        }
+      }
+    },
+    {
+      "name": "24. Create second order (qty 2) -> 201",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+              "const body = pm.response.json(); const payload = (body && body.data !== undefined) ? body.data : body;",
+              "const order = payload;",
+              "pm.test(\"preparing & unpaid\", () => {",
+              "  pm.expect(order.status).to.eql(\"preparing\");",
+              "  pm.expect(order.payment_status).to.eql(\"unpaid\");",
+              "});",
+              "pm.collectionVariables.set(\"orderId2\", order.id);",
+              "if (order.items && order.items.length > 0) {",
+              "  pm.collectionVariables.set(\"itemId2\", order.items[0].id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"location\": \"دمشق - كفرسوسة\",\n  \"payment_method\": \"cash\",\n  \"items\": [\n    {\n      \"book_id\": {{bookId}},\n      \"quantity\": 2,\n      \"return_date\": \"{{returnDate}}\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "25. Reduce quantity 2 -> 1 -> 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json(); const payload = (body && body.data !== undefined) ? body.data : body;",
+              "pm.test(\"quantity is 1\", () => pm.expect(payload.quantity).to.eql(1));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId2}}/items/{{itemId2}}/quantity",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId2}}",
+            "items",
+            "{{itemId2}}",
+            "quantity"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quantity\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "26. Librarian cancels order -> 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json(); const payload = (body && body.data !== undefined) ? body.data : body;",
+              "pm.test(\"cancelled\", () => pm.expect(payload.status).to.eql(\"cancelled\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId2}}/cancel",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId2}}",
+            "cancel"
+          ]
+        }
+      }
+    },
+    {
+      "name": "27. Cancel again -> 422",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId2}}/cancel",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId2}}",
+            "cancel"
+          ]
+        }
+      }
+    },
+    {
+      "name": "28. Ship a cancelled order -> 422",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId2}}/status",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId2}}",
+            "status"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"shipped\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:8000/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "borrowerToken",
+      "value": ""
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    },
+    {
+      "key": "itemId",
+      "value": ""
+    },
+    {
+      "key": "orderId2",
+      "value": ""
+    },
+    {
+      "key": "itemId2",
+      "value": ""
+    },
+    {
+      "key": "bookId",
+      "value": "1"
+    },
+    {
+      "key": "returnDate",
+      "value": ""
+    },
+    {
+      "key": "returnDate2",
+      "value": ""
+    },
+    {
+      "key": "farDate",
+      "value": ""
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\OrderController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\CategoryController;
@@ -26,4 +27,22 @@ Route::middleware(['auth:sanctum', 'role:librarian'])->group(function () {
     Route::post('/categories', [CategoryController::class, 'store']);
     Route::put('/categories/{category}', [CategoryController::class, 'update']);
     Route::delete('/categories/{category}', [CategoryController::class, 'destroy']);
+});
+
+
+Route::middleware('auth:sanctum')->group(function () {
+   
+    Route::get('/orders', [OrderController::class, 'index']);
+    Route::get('/orders/{order}', [OrderController::class, 'show']);
+
+    Route::post('/orders', [OrderController::class, 'store'])
+        ->middleware('role:borrower');
+ 
+    Route::middleware('role:librarian')->group(function () {
+        Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus']);
+        Route::patch('/orders/{order}/payment-status', [OrderController::class, 'updatePaymentStatus']);
+        Route::patch('/orders/{order}/items/{item}/return', [OrderController::class, 'returnItem']);
+        Route::patch('/orders/{order}/cancel', [OrderController::class, 'cancel']);
+Route::patch('/orders/{order}/items/{item}/quantity', [OrderController::class, 'updateItemQuantity']);
+    });
 });
