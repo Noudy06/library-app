@@ -18,6 +18,7 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
@@ -36,6 +37,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     'title': 'إنشاء حساب جديد',
     'nameLabel': 'الاسم',
     'nameError': 'الرجاء إدخال الاسم',
+    'emailLabel': 'البريد الإلكتروني',
+    'emailError': 'الرجاء إدخال بريد إلكتروني صحيح',
     'phoneLabel': 'رقم الهاتف',
     'phoneError': 'رقم الموبايل غير صحيح',
     'passwordLabel': 'كلمة السر',
@@ -45,12 +48,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
     'submitBtn': 'إنشاء حساب',
     'hasAccount': 'لديك حساب؟ سجّلي الدخول',
     'phone_exists': 'رقم الهاتف مسجل مسبقاً',
+    'email_exists': 'البريد الإلكتروني مسجل مسبقاً',
     'network': 'تعذر الاتصال بالخادم',
   }
       : {
     'title': 'Sign Up',
     'nameLabel': 'Name',
     'nameError': 'Please enter your name',
+    'emailLabel': 'Email',
+    'emailError': 'Please enter a valid email',
     'phoneLabel': 'Phone Number',
     'phoneError': 'Invalid phone number',
     'passwordLabel': 'Password',
@@ -60,16 +66,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
     'submitBtn': 'Sign Up',
     'hasAccount': 'Already have an account? Log In',
     'phone_exists': 'Phone number already registered',
+    'email_exists': 'Email already registered',
     'network': 'Cannot reach the server',
   };
 
   @override
   void dispose() {
     _nameController.dispose();
+    _emailController.dispose();
     _phoneController.dispose();
     _passwordController.dispose();
     _confirmController.dispose();
     super.dispose();
+  }
+
+  bool _isValidEmail(String value) {
+    final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+    return emailRegex.hasMatch(value);
   }
 
   Future<void> _submit() async {
@@ -78,6 +91,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     setState(() => _loading = true);
     final result = await AuthService.register(
       _nameController.text.trim(),
+      _emailController.text.trim(),
       _phoneController.text.trim(),
       _passwordController.text,
     );
@@ -112,23 +126,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),
                 child: SingleChildScrollView(
-                  padding:
-                  const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 12,
+                  ),
                   child: Form(
                     key: _formKey,
                     child: Column(
                       children: [
-                        // شريط علوي: رجوع + تبديل اللغة
+                        // شريط علوي: تبديل اللغة فقط
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          mainAxisAlignment: MainAxisAlignment.end,
                           children: [
-                            IconButton(
-                              icon: const Icon(
-                                Icons.arrow_back_ios_new,
-                                color: AppColors.cream,
-                              ),
-                              onPressed: () => Navigator.pop(context),
-                            ),
                             Material(
                               color: AppColors.chip,
                               borderRadius: BorderRadius.circular(12),
@@ -138,7 +147,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     setState(() => _isArabic = !_isArabic),
                                 child: const Padding(
                                   padding: EdgeInsets.symmetric(
-                                      horizontal: 14, vertical: 10),
+                                    horizontal: 14,
+                                    vertical: 10,
+                                  ),
                                   child: Text(
                                     'EN | عربي',
                                     style: TextStyle(
@@ -199,6 +210,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         const SizedBox(height: 14),
 
                         CustomTextField(
+                          controller: _emailController,
+                          label: _t['emailLabel']!,
+                          icon: Icons.email,
+                          keyboardType: TextInputType.emailAddress,
+                          validator: (v) {
+                            final email = v?.trim() ?? '';
+                            if (email.isEmpty || !_isValidEmail(email)) {
+                              return _t['emailError'];
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 14),
+
+                        CustomTextField(
                           controller: _phoneController,
                           label: _t['phoneLabel']!,
                           icon: Icons.phone,
@@ -231,10 +257,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                         const SizedBox(height: 28),
 
-                        // زر التسجيل
+                        // زر التسجيل (أصغر من حقول الإدخال)
                         SizedBox(
-                          width: double.infinity,
-                          height: 54,
+                          width: 220,
+                          height: 44,
                           child: ElevatedButton(
                             onPressed: _loading ? null : _submit,
                             style: ElevatedButton.styleFrom(
@@ -242,20 +268,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               foregroundColor: AppColors.bgBottom,
                               elevation: 0,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(30),
+                                borderRadius: BorderRadius.circular(12),
                               ),
                             ),
                             child: _loading
                                 ? const SizedBox(
-                              height: 22,
-                              width: 22,
+                              height: 20,
+                              width: 20,
                               child: CircularProgressIndicator(
-                                  strokeWidth: 2),
+                                strokeWidth: 2,
+                              ),
                             )
                                 : Text(
                               _t['submitBtn']!,
                               style: const TextStyle(
-                                fontSize: 17,
+                                fontSize: 15,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
