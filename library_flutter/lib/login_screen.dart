@@ -37,7 +37,6 @@ class _LoginScreenState extends State<LoginScreen> {
     'phoneError': 'رقم الموبايل غير صحيح',
     'passwordLabel': 'كلمة السر',
     'passwordError': 'الرجاء إدخال كلمة السر',
-    'forgotPassword': 'نسيت كلمة السر؟',
     'loginBtn': 'تسجيل الدخول',
     'noAccount': 'ليس لديك حساب؟ إنشاء حساب جديد',
     'invalid_credentials': 'رقم الهاتف أو كلمة السر غير صحيحة',
@@ -49,7 +48,6 @@ class _LoginScreenState extends State<LoginScreen> {
     'phoneError': 'Invalid phone number',
     'passwordLabel': 'Password',
     'passwordError': 'Please enter your password',
-    'forgotPassword': 'Forgot Password?',
     'loginBtn': 'Log In',
     'noAccount': "Don't have an account? Sign Up",
     'invalid_credentials': 'Wrong phone or password',
@@ -102,23 +100,18 @@ class _LoginScreenState extends State<LoginScreen> {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),
                 child: SingleChildScrollView(
-                  padding:
-                  const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 12,
+                  ),
                   child: Form(
                     key: _formKey,
                     child: Column(
                       children: [
-                        // شريط علوي: رجوع + تبديل اللغة
+                        // شريط علوي: تبديل اللغة فقط
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          mainAxisAlignment: MainAxisAlignment.end,
                           children: [
-                            IconButton(
-                              icon: const Icon(
-                                Icons.arrow_back_ios_new,
-                                color: AppColors.cream,
-                              ),
-                              onPressed: () => Navigator.pop(context),
-                            ),
                             Material(
                               color: AppColors.chip,
                               borderRadius: BorderRadius.circular(12),
@@ -128,7 +121,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                     setState(() => _isArabic = !_isArabic),
                                 child: const Padding(
                                   padding: EdgeInsets.symmetric(
-                                      horizontal: 14, vertical: 10),
+                                    horizontal: 14,
+                                    vertical: 10,
+                                  ),
                                   child: Text(
                                     'EN | عربي',
                                     style: TextStyle(
@@ -198,28 +193,12 @@ class _LoginScreenState extends State<LoginScreen> {
                               ? _t['passwordError']
                               : null,
                         ),
+                        const SizedBox(height: 20),
 
-                        Align(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: TextButton(
-                            onPressed: () {
-                              // لاحقاً: نسيت كلمة السر
-                            },
-                            child: Text(
-                              _t['forgotPassword']!,
-                              style: const TextStyle(
-                                color: AppColors.cream,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-
-                        // زر الدخول
+                        // زر الدخول (أصغر من حقول الإدخال)
                         SizedBox(
-                          width: double.infinity,
-                          height: 54,
+                          width: 220,
+                          height: 44,
                           child: ElevatedButton(
                             onPressed: _loading ? null : _submit,
                             style: ElevatedButton.styleFrom(
@@ -227,20 +206,21 @@ class _LoginScreenState extends State<LoginScreen> {
                               foregroundColor: AppColors.bgBottom,
                               elevation: 0,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(30),
+                                borderRadius: BorderRadius.circular(12),
                               ),
                             ),
                             child: _loading
                                 ? const SizedBox(
-                              height: 22,
-                              width: 22,
+                              height: 20,
+                              width: 20,
                               child: CircularProgressIndicator(
-                                  strokeWidth: 2),
+                                strokeWidth: 2,
+                              ),
                             )
                                 : Text(
                               _t['loginBtn']!,
                               style: const TextStyle(
-                                fontSize: 17,
+                                fontSize: 15,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
