@@ -16,6 +16,7 @@ return new class extends Migration
     $table->unsignedInteger('quantity')->default(1); 
     $table->date('return_date');
     $table->timestamp('returned_at')->nullable();
+    $table->timestamp('return_requested_at')->nullable();
     $table->timestamps();
 });
     }

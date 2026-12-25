@@ -29,20 +29,22 @@ Route::middleware(['auth:sanctum', 'role:librarian'])->group(function () {
     Route::delete('/categories/{category}', [CategoryController::class, 'destroy']);
 });
 
-
 Route::middleware('auth:sanctum')->group(function () {
-   
     Route::get('/orders', [OrderController::class, 'index']);
     Route::get('/orders/{order}', [OrderController::class, 'show']);
+    Route::patch('/orders/{order}/cancel', [OrderController::class, 'cancel']); // الاتنين
 
-    Route::post('/orders', [OrderController::class, 'store'])
-        ->middleware('role:borrower');
- 
+    Route::middleware('role:borrower')->group(function () {
+        Route::post('/orders', [OrderController::class, 'store']);
+        Route::patch('/orders/{order}/accept-available', [OrderController::class, 'acceptAvailable']);
+        Route::patch('/orders/{order}/items/{item}/return-request', [OrderController::class, 'requestReturn']);
+    });
+
     Route::middleware('role:librarian')->group(function () {
+        Route::get('/return-requests', [OrderController::class, 'returnRequests']);
         Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus']);
         Route::patch('/orders/{order}/payment-status', [OrderController::class, 'updatePaymentStatus']);
         Route::patch('/orders/{order}/items/{item}/return', [OrderController::class, 'returnItem']);
-        Route::patch('/orders/{order}/cancel', [OrderController::class, 'cancel']);
-Route::patch('/orders/{order}/items/{item}/quantity', [OrderController::class, 'updateItemQuantity']);
+        Route::patch('/orders/{order}/items/{item}/return-reject', [OrderController::class, 'rejectReturn']);
     });
 });

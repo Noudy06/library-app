@@ -568,45 +568,7 @@
       }
     },
     {
-      "name": "13. Borrower cancels order -> 403",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "PATCH",
-        "header": [
-          {
-            "key": "Accept",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{borrowerToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{base}}/orders/{{orderId}}/cancel",
-          "host": [
-            "{{base}}"
-          ],
-          "path": [
-            "orders",
-            "{{orderId}}",
-            "cancel"
-          ]
-        }
-      }
-    },
-    {
-      "name": "14. Borrower returns item -> 403",
+      "name": "13. Borrower confirms return (librarian route) -> 403",
       "event": [
         {
           "listen": "test",
@@ -646,7 +608,85 @@
       }
     },
     {
-      "name": "15. Jump preparing -> received -> 422",
+      "name": "14. Borrower requests return while preparing -> 422",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId}}/items/{{itemId}}/return-request",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId}}",
+            "items",
+            "{{itemId}}",
+            "return-request"
+          ]
+        }
+      }
+    },
+    {
+      "name": "15. Accept-available with no pending decision -> 422",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId}}/accept-available",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId}}",
+            "accept-available"
+          ]
+        }
+      }
+    },
+    {
+      "name": "16. Jump preparing -> received -> 422",
       "event": [
         {
           "listen": "test",
@@ -693,7 +733,7 @@
       }
     },
     {
-      "name": "16. Return item while preparing -> 422",
+      "name": "17. Librarian returns item while preparing -> 422",
       "event": [
         {
           "listen": "test",
@@ -733,55 +773,6 @@
       }
     },
     {
-      "name": "17. Reduce quantity to same value -> 422",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"status 422\", () => pm.response.to.have.status(422));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "PATCH",
-        "header": [
-          {
-            "key": "Accept",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "url": {
-          "raw": "{{base}}/orders/{{orderId}}/items/{{itemId}}/quantity",
-          "host": [
-            "{{base}}"
-          ],
-          "path": [
-            "orders",
-            "{{orderId}}",
-            "items",
-            "{{itemId}}",
-            "quantity"
-          ]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"quantity\": 1\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      }
-    },
-    {
       "name": "18. Update status preparing -> shipped -> 200",
       "event": [
         {
@@ -791,7 +782,8 @@
             "exec": [
               "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
               "const body = pm.response.json(); const payload = (body && body.data !== undefined) ? body.data : body;",
-              "pm.test(\"shipped\", () => pm.expect(payload.status).to.eql(\"shipped\"));"
+              "pm.test(\"status = shipped\", () => pm.expect(payload.status).to.eql(\"shipped\"));",
+              "pm.test(\"not awaiting decision\", () => pm.expect(payload.awaiting_decision).to.eql(false));"
             ]
           }
         }
@@ -831,7 +823,7 @@
       }
     },
     {
-      "name": "19. Return item while shipped -> 422",
+      "name": "19. Librarian returns item while shipped -> 422",
       "event": [
         {
           "listen": "test",
@@ -880,7 +872,7 @@
             "exec": [
               "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
               "const body = pm.response.json(); const payload = (body && body.data !== undefined) ? body.data : body;",
-              "pm.test(\"paid\", () => pm.expect(payload.payment_status).to.eql(\"paid\"));"
+              "pm.test(\"payment_status = paid\", () => pm.expect(payload.payment_status).to.eql(\"paid\"));"
             ]
           }
         }
@@ -929,7 +921,7 @@
             "exec": [
               "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
               "const body = pm.response.json(); const payload = (body && body.data !== undefined) ? body.data : body;",
-              "pm.test(\"received\", () => pm.expect(payload.status).to.eql(\"received\"));"
+              "pm.test(\"status = received\", () => pm.expect(payload.status).to.eql(\"received\"));"
             ]
           }
         }
@@ -969,7 +961,245 @@
       }
     },
     {
-      "name": "22. Return item first time -> 200",
+      "name": "22. Borrower requests return -> 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json(); const payload = (body && body.data !== undefined) ? body.data : body;",
+              "pm.test(\"return_requested\", () => pm.expect(payload.return_state).to.eql(\"return_requested\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId}}/items/{{itemId}}/return-request",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId}}",
+            "items",
+            "{{itemId}}",
+            "return-request"
+          ]
+        }
+      }
+    },
+    {
+      "name": "23. Borrower requests return again -> 422",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId}}/items/{{itemId}}/return-request",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId}}",
+            "items",
+            "{{itemId}}",
+            "return-request"
+          ]
+        }
+      }
+    },
+    {
+      "name": "24. Librarian lists return requests -> 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json(); const payload = (body && body.data !== undefined) ? body.data : body;",
+              "pm.test(\"contains the item\", () => pm.expect(payload.some(i => String(i.id) === String(pm.collectionVariables.get(\"itemId\")))).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/return-requests",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "return-requests"
+          ]
+        }
+      }
+    },
+    {
+      "name": "25. Borrower lists return requests -> 403",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/return-requests",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "return-requests"
+          ]
+        }
+      }
+    },
+    {
+      "name": "26. Librarian rejects return request -> 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json(); const payload = (body && body.data !== undefined) ? body.data : body;",
+              "pm.test(\"back with borrower\", () => pm.expect(payload.return_state).to.eql(\"with_borrower\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId}}/items/{{itemId}}/return-reject",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId}}",
+            "items",
+            "{{itemId}}",
+            "return-reject"
+          ]
+        }
+      }
+    },
+    {
+      "name": "27. Reject again -> 422",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId}}/items/{{itemId}}/return-reject",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId}}",
+            "items",
+            "{{itemId}}",
+            "return-reject"
+          ]
+        }
+      }
+    },
+    {
+      "name": "28. Borrower requests return again after reject -> 200",
       "event": [
         {
           "listen": "test",
@@ -977,6 +1207,48 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId}}/items/{{itemId}}/return-request",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId}}",
+            "items",
+            "{{itemId}}",
+            "return-request"
+          ]
+        }
+      }
+    },
+    {
+      "name": "29. Librarian confirms return -> 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json(); const payload = (body && body.data !== undefined) ? body.data : body;",
+              "pm.test(\"returned\", () => pm.expect(payload.return_state).to.eql(\"returned\"));"
             ]
           }
         }
@@ -1009,7 +1281,7 @@
       }
     },
     {
-      "name": "23. Return same item again -> 422",
+      "name": "30. Confirm return again -> 422",
       "event": [
         {
           "listen": "test",
@@ -1049,7 +1321,47 @@
       }
     },
     {
-      "name": "24. Create second order (qty 2) -> 201",
+      "name": "31. Borrower requests return after returned -> 422",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId}}/items/{{itemId}}/return-request",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId}}",
+            "items",
+            "{{itemId}}",
+            "return-request"
+          ]
+        }
+      }
+    },
+    {
+      "name": "32. Create second order -> 201",
       "event": [
         {
           "listen": "test",
@@ -1094,7 +1406,7 @@
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"location\": \"دمشق - كفرسوسة\",\n  \"payment_method\": \"cash\",\n  \"items\": [\n    {\n      \"book_id\": {{bookId}},\n      \"quantity\": 2,\n      \"return_date\": \"{{returnDate}}\"\n    }\n  ]\n}",
+          "raw": "{\n  \"location\": \"دمشق - كفرسوسة\",\n  \"payment_method\": \"cash\",\n  \"items\": [\n    {\n      \"book_id\": {{bookId}},\n      \"quantity\": 1,\n      \"return_date\": \"{{returnDate}}\"\n    }\n  ]\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -1104,7 +1416,7 @@
       }
     },
     {
-      "name": "25. Reduce quantity 2 -> 1 -> 200",
+      "name": "33. Borrower cancels own order -> 200",
       "event": [
         {
           "listen": "test",
@@ -1113,7 +1425,8 @@
             "exec": [
               "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
               "const body = pm.response.json(); const payload = (body && body.data !== undefined) ? body.data : body;",
-              "pm.test(\"quantity is 1\", () => pm.expect(payload.quantity).to.eql(1));"
+              "pm.test(\"status = cancelled\", () => pm.expect(payload.status).to.eql(\"cancelled\"));",
+              "pm.test(\"reason borrower_cancelled\", () => pm.expect(payload.cancel_reason).to.eql(\"borrower_cancelled\"));"
             ]
           }
         }
@@ -1127,58 +1440,7 @@
           },
           {
             "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "url": {
-          "raw": "{{base}}/orders/{{orderId2}}/items/{{itemId2}}/quantity",
-          "host": [
-            "{{base}}"
-          ],
-          "path": [
-            "orders",
-            "{{orderId2}}",
-            "items",
-            "{{itemId2}}",
-            "quantity"
-          ]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"quantity\": 1\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      }
-    },
-    {
-      "name": "26. Librarian cancels order -> 200",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
-              "const body = pm.response.json(); const payload = (body && body.data !== undefined) ? body.data : body;",
-              "pm.test(\"cancelled\", () => pm.expect(payload.status).to.eql(\"cancelled\"));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "PATCH",
-        "header": [
-          {
-            "key": "Accept",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
+            "value": "Bearer {{borrowerToken}}"
           }
         ],
         "url": {
@@ -1195,7 +1457,7 @@
       }
     },
     {
-      "name": "27. Cancel again -> 422",
+      "name": "34. Cancel again -> 422",
       "event": [
         {
           "listen": "test",
@@ -1216,7 +1478,7 @@
           },
           {
             "key": "Authorization",
-            "value": "Bearer {{token}}"
+            "value": "Bearer {{borrowerToken}}"
           }
         ],
         "url": {
@@ -1233,7 +1495,7 @@
       }
     },
     {
-      "name": "28. Ship a cancelled order -> 422",
+      "name": "35. Librarian ships a cancelled order -> 422",
       "event": [
         {
           "listen": "test",
@@ -1278,6 +1540,102 @@
           }
         }
       }
+    },
+    {
+      "name": "36. Create third order -> 201",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+              "const body = pm.response.json(); const payload = (body && body.data !== undefined) ? body.data : body;",
+              "const order = payload;",
+              "pm.test(\"preparing & unpaid\", () => {",
+              "  pm.expect(order.status).to.eql(\"preparing\");",
+              "  pm.expect(order.payment_status).to.eql(\"unpaid\");",
+              "});",
+              "pm.collectionVariables.set(\"orderId3\", order.id);",
+              "if (order.items && order.items.length > 0) {",
+              "  pm.collectionVariables.set(\"itemId3\", order.items[0].id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"location\": \"دمشق - المالكي\",\n  \"payment_method\": \"cash\",\n  \"items\": [\n    {\n      \"book_id\": {{bookId}},\n      \"quantity\": 1,\n      \"return_date\": \"{{returnDate}}\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "37. Librarian cancels order -> 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json(); const payload = (body && body.data !== undefined) ? body.data : body;",
+              "pm.test(\"status = cancelled\", () => pm.expect(payload.status).to.eql(\"cancelled\"));",
+              "pm.test(\"reason librarian_cancelled\", () => pm.expect(payload.cancel_reason).to.eql(\"librarian_cancelled\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/orders/{{orderId3}}/cancel",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId3}}",
+            "cancel"
+          ]
+        }
+      }
     }
   ],
   "variable": [
@@ -1307,6 +1665,14 @@
     },
     {
       "key": "itemId2",
+      "value": ""
+    },
+    {
+      "key": "orderId3",
+      "value": ""
+    },
+    {
+      "key": "itemId3",
       "value": ""
     },
     {
