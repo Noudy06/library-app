@@ -5,21 +5,42 @@ namespace App\Http\Controllers;
 use App\Models\Book;
 use App\Http\Requests\StoreBookRequest;
 use App\Http\Requests\UpdateBookRequest;
-
+use Illuminate\Http\Request;
 class BookController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
-    {
-        $books = Book::latest()->get();   // newest first
+ public function index(Request $request)
+{
+    $query = Book::latest();
 
-        return response()->json([
-            'status' => true,
-            'data'   => $books,
-        ]);                                // no code given = 200
+    if ($request->filled('category_id')) {
+        $query->where('category_id', $request->category_id);
     }
+
+    if ($request->filled('search')) {
+        $word = '%' . $request->search . '%';
+
+        $query->where(function ($q) use ($word) {
+            $q->where('name_ar', 'like', $word)
+              ->orWhere('name_en', 'like', $word)
+              ->orWhere('author_ar', 'like', $word)
+              ->orWhere('author_en', 'like', $word)
+              ->orWhereHas('category', function ($c) use ($word) {
+                  $c->where('name_ar', 'like', $word)
+                    ->orWhere('name_en', 'like', $word);
+              });
+        });
+    }
+
+    $books = $query->get();
+
+    return response()->json([
+        'status' => true,
+        'data'   => $books,
+    ]);
+}
 
     /**
      * Store a newly created resource in storage.
