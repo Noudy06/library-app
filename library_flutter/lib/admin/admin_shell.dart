@@ -5,6 +5,7 @@ import 'admin_auth_service.dart';
 import 'admin_login_screen.dart';
 import 'admin_books_screen.dart';
 import 'admin_add_book_screen.dart';
+import 'admin_orders_screen.dart';
 
 class AdminShell extends StatefulWidget {
   final bool isArabic;
@@ -38,8 +39,8 @@ class _AdminShellState extends State<AdminShell> {
   @override
   Widget build(BuildContext context) {
     final labels = _isArabic
-        ? ['الكتب', 'إضافة كتاب', 'خروج']
-        : ['Books', 'Add Book', 'Log out'];
+        ? ['الكتب', 'إضافة كتاب', 'الطلبات', 'خروج']
+        : ['Books', 'Add Book', 'Orders', 'Log out'];
 
     final pages = [
       AdminBooksScreen(isArabic: _isArabic),
@@ -47,6 +48,7 @@ class _AdminShellState extends State<AdminShell> {
         isArabic: _isArabic,
         onAdded: () => setState(() => _index = 0),
       ),
+      AdminOrdersScreen(isArabic: _isArabic),
     ];
 
     return Directionality(
@@ -89,6 +91,10 @@ class _AdminShellState extends State<AdminShell> {
                     icon: const Icon(Icons.add_box),
                     label: Text(labels[1]),
                   ),
+                  NavigationRailDestination(
+                    icon: const Icon(Icons.receipt_long),
+                    label: Text(labels[2]),
+                  ),
                 ],
                 trailing: Expanded(
                   child: Align(
@@ -99,13 +105,13 @@ class _AdminShellState extends State<AdminShell> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           IconButton(
-                            tooltip: labels[2],
+                            tooltip: labels[3],
                             icon: const Icon(Icons.logout,
                                 color: AppColors.cream),
                             onPressed: _logout,
                           ),
                           Text(
-                            labels[2],
+                            labels[3],
                             style: const TextStyle(
                                 color: AppColors.cream, fontSize: 12),
                           ),
