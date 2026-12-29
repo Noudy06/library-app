@@ -24,12 +24,16 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'email_code',
+        'email_code_expires_at',
+        'email_code_attempts',
     ];
     
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
+            'email_code_expires_at' => 'datetime',
             'password' => 'hashed',
         ];
     }

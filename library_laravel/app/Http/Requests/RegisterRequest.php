@@ -18,7 +18,7 @@ class RegisterRequest extends FormRequest
         return [
             'name'     => ['required', 'string', 'min:2', 'max:100'],
             'phone'    => ['required', 'string','digits:10','unique:users,phone'],
-            'email'    => ['nullable', 'email', 'max:150', 'unique:users,email'],
+            'email'    => ['required', 'email', 'max:150', 'unique:users,email'],
 'password' => [
                 'required',
                 'string',
