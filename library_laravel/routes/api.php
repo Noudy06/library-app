@@ -8,6 +8,8 @@ use App\Http\Controllers\CategoryController;
 Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/verify-email', [AuthController::class, 'verifyEmail'])->middleware('throttle:10,1,verify-email');
+    Route::post('/resend-code', [AuthController::class, 'resendCode'])->middleware('throttle:3,10,resend-code');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);

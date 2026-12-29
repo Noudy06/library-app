@@ -17,6 +17,7 @@ class LibrarianSeeder extends Seeder
                 'email'    => 'librarian@gmail.com',
                 'password' => Hash::make('password123'),
                 'role'     => 'librarian',
+                'email_verified_at' => now(),
                 'locale'   => 'ar',
             ]
         );

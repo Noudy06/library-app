@@ -13,7 +13,11 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('phone')->unique();
-            $table->string('email')->nullable()->unique();
+            $table->string('email')->unique();
+            $table->timestamp('email_verified_at')->nullable();
+            $table->string('email_code')->nullable();
+            $table->timestamp('email_code_expires_at')->nullable();
+            $table->unsignedTinyInteger('email_code_attempts')->default(0);
             $table->string('password');
             $table->enum('role', ['borrower', 'librarian'])->default('borrower');
             $table->string('locale', 5)->default('ar');
