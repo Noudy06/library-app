@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\OrderController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\CategoryController;
@@ -26,4 +27,24 @@ Route::middleware(['auth:sanctum', 'role:librarian'])->group(function () {
     Route::post('/categories', [CategoryController::class, 'store']);
     Route::put('/categories/{category}', [CategoryController::class, 'update']);
     Route::delete('/categories/{category}', [CategoryController::class, 'destroy']);
+});
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/orders', [OrderController::class, 'index']);
+    Route::get('/orders/{order}', [OrderController::class, 'show']);
+    Route::patch('/orders/{order}/cancel', [OrderController::class, 'cancel']); // الاتنين
+
+    Route::middleware('role:borrower')->group(function () {
+        Route::post('/orders', [OrderController::class, 'store']);
+        Route::patch('/orders/{order}/accept-available', [OrderController::class, 'acceptAvailable']);
+        Route::patch('/orders/{order}/items/{item}/return-request', [OrderController::class, 'requestReturn']);
+    });
+
+    Route::middleware('role:librarian')->group(function () {
+        Route::get('/return-requests', [OrderController::class, 'returnRequests']);
+        Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus']);
+        Route::patch('/orders/{order}/payment-status', [OrderController::class, 'updatePaymentStatus']);
+        Route::patch('/orders/{order}/items/{item}/return', [OrderController::class, 'returnItem']);
+        Route::patch('/orders/{order}/items/{item}/return-reject', [OrderController::class, 'rejectReturn']);
+    });
 });
