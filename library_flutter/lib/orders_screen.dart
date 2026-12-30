@@ -4,6 +4,7 @@ import 'app_colors.dart';
 import 'app_state.dart';
 import 'cart_item.dart';
 import 'order.dart';
+import 'order_service.dart';
 
 class OrdersScreen extends StatefulWidget {
   final bool isArabic;
@@ -15,6 +16,26 @@ class OrdersScreen extends StatefulWidget {
 
 class _OrdersScreenState extends State<OrdersScreen> {
   bool _archive = false; // false = الحالية, true = الأرشيف
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _run(() async {});
+  }
+
+  Future<void> _run(Future<void> Function() action) async {
+    try {
+      await action();
+      await OrderService.load();
+    } on OrderException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    }
+    if (mounted) setState(() => _loading = false);
+  }
 
   Map<String, String> get _t => widget.isArabic
       ? {
@@ -32,6 +53,17 @@ class _OrdersScreenState extends State<OrdersScreen> {
           'archiveEmpty': 'لا يوجد كتب في الأرشيف',
           'return': 'إرجاع',
           'returned': 'تم الإرجاع',
+          'waiting': 'بانتظار موافقة المكتبة',
+          'status': 'الحالة',
+          'preparing': 'قيد التحضير',
+          'shipped': 'تم الإرسال',
+          'received': 'مستلمة',
+          'cancelled': 'ملغي',
+          'paid': 'مدفوع',
+          'unpaid': 'غير مدفوع',
+          'cancel': 'إلغاء الطلب',
+          'shortage': 'الكمية المطلوبة غير متوفرة كاملة',
+          'accept': 'قبول المتوفر',
         }
       : {
           'title': 'My Orders',
@@ -48,6 +80,17 @@ class _OrdersScreenState extends State<OrdersScreen> {
           'archiveEmpty': 'No archived books yet',
           'return': 'Return',
           'returned': 'Returned',
+          'waiting': 'Waiting for the library',
+          'status': 'Status',
+          'preparing': 'Preparing',
+          'shipped': 'Shipped',
+          'received': 'Received',
+          'cancelled': 'Cancelled',
+          'paid': 'Paid',
+          'unpaid': 'Unpaid',
+          'cancel': 'Cancel order',
+          'shortage': 'Not enough copies for this order',
+          'accept': 'Accept available',
         };
 
   String _fmt(DateTime d) => '${d.day}/${d.month}/${d.year}';
@@ -114,7 +157,12 @@ class _OrdersScreenState extends State<OrdersScreen> {
               ),
 
               Expanded(
-                child: _archive ? _buildArchive() : _buildCurrent(),
+                child: _loading
+                    ? const Center(
+                        child: CircularProgressIndicator(color: AppColors.cream))
+                    : _archive
+                        ? _buildArchive()
+                        : _buildCurrent(),
               ),
             ]),
           ),
@@ -144,7 +192,8 @@ class _OrdersScreenState extends State<OrdersScreen> {
   }
 
   Widget _orderCard(Order o) {
-    final total = o.items.fold<double>(0, (s, it) => s + it.book.price);
+    final total =
+        o.items.fold<double>(0, (s, it) => s + it.book.price * it.quantity);
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
@@ -168,8 +217,11 @@ class _OrdersScreenState extends State<OrdersScreen> {
         Text('${_t['location']!}: ${o.location}',
             style: const TextStyle(color: AppColors.cream)),
         Text(
-            '${_t['payment']!}: ${o.payment == 'cash' ? _t['cash'] : _t['credit']}',
+            '${_t['payment']!}: ${o.payment == 'cash' ? _t['cash'] : _t['credit']} (${o.paid ? _t['paid'] : _t['unpaid']})',
             style: const TextStyle(color: AppColors.cream)),
+        Text('${_t['status']!}: ${_t[o.status] ?? o.status}',
+            style: const TextStyle(
+                color: AppColors.gold, fontWeight: FontWeight.bold)),
         const Divider(color: Color(0x33F8E7C9)),
 
         // لكل كتاب: اسمه + تاريخ الإرجاع + زر الإرجاع
@@ -189,18 +241,20 @@ class _OrdersScreenState extends State<OrdersScreen> {
                                   color: AppColors.cream, fontSize: 12)),
                       ]),
                 ),
-                it.returned
-                    ? Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Text(_t['returned']!,
-                            style: const TextStyle(
-                                color: AppColors.gold, fontSize: 12)),
-                      )
-                    : TextButton(
-                        onPressed: () => AppState.returnBook(it),
-                        child: Text(_t['return']!,
-                            style: const TextStyle(color: AppColors.gold)),
-                      ),
+                if (it.returned || it.returnRequested)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(it.returned ? _t['returned']! : _t['waiting']!,
+                        style: const TextStyle(
+                            color: AppColors.gold, fontSize: 12)),
+                  )
+                else if (o.status == 'received')
+                  TextButton(
+                    onPressed: () =>
+                        _run(() => OrderService.requestReturn(o, it)),
+                    child: Text(_t['return']!,
+                        style: const TextStyle(color: AppColors.gold)),
+                  ),
               ]),
             )),
 
@@ -209,7 +263,26 @@ class _OrdersScreenState extends State<OrdersScreen> {
           Text('${_t['total']!}: ${total.toStringAsFixed(2)}',
               style: const TextStyle(
                   color: AppColors.cream, fontWeight: FontWeight.bold)),
+          const Spacer(),
+          if (o.status == 'preparing')
+            TextButton(
+              onPressed: () => _run(() => OrderService.cancel(o)),
+              child: Text(_t['cancel']!,
+                  style: const TextStyle(color: AppColors.cream)),
+            ),
         ]),
+        if (o.awaitingDecision)
+          Row(children: [
+            Expanded(
+              child: Text(_t['shortage']!,
+                  style: const TextStyle(color: AppColors.cream)),
+            ),
+            TextButton(
+              onPressed: () => _run(() => OrderService.acceptAvailable(o)),
+              child: Text(_t['accept']!,
+                  style: const TextStyle(color: AppColors.gold)),
+            ),
+          ]),
       ]),
     );
   }

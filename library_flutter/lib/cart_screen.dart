@@ -39,9 +39,9 @@ class CartScreen extends StatelessWidget {
     final today = DateTime(now.year, now.month, now.day);
     final picked = await showDatePicker(
       context: context,
-      initialDate: current ?? today,
-      firstDate: today,
-      lastDate: today.add(const Duration(days: 365)),
+      initialDate: current ?? today.add(const Duration(days: 1)),
+      firstDate: today.add(const Duration(days: 1)),
+      lastDate: today.add(const Duration(days: 30)),
     );
     if (picked != null) AppState.setReturnDate(b, picked);
   }

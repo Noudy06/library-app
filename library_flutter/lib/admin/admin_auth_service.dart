@@ -18,7 +18,7 @@ class AdminAuthResult {
 
 class AdminAuthService {
   // true حالياً. غيّريها لـ false لما تبدئي الربط الفعلي
-  static const bool useMock = true;
+  static const bool useMock = false;
 
   // على الويب بيكون localhost
   static const String baseUrl = 'http://localhost:8000/api';
