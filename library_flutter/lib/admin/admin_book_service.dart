@@ -10,7 +10,7 @@ class AdminApiException implements Exception {
 
 class AdminBookService {
   // true = بيانات وهمية. غيّريها لـ false مع AdminAuthService لما يجهز الباك
-  static const bool useMock = true;
+  static const bool useMock = false;
   static const String baseUrl = 'http://localhost:8000/api';
 
   static final List<AdminCategory> _mockCategories = [

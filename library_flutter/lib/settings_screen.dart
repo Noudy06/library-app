@@ -3,7 +3,7 @@ import 'app_colors.dart';
 import 'package:flutter/material.dart';
 
 import 'login_screen.dart';
-import 'token_storage.dart';
+import 'auth_service.dart';
 
 class SettingsScreen extends StatefulWidget {
 final bool isArabic;
@@ -81,7 +81,7 @@ fontWeight: FontWeight.bold,
 if (confirm != true || !mounted) return;
 
 // حذف بيانات تسجيل الدخول
-await TokenStorage.clear();
+await AuthService.logout();
 
 if (!mounted) return;
 

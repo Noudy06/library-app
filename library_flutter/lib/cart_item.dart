@@ -6,5 +6,25 @@ class CartItem {
   DateTime? returnDate; // null = لسا ما اختار تاريخ
   bool returned; // true بعد ما يرجع الكتاب (للأرشيف)
 
-  CartItem(this.book, {this.returnDate, this.returned = false});
+  final int? id;
+  final int quantity;
+  final bool returnRequested;
+
+  CartItem(this.book,
+      {this.returnDate,
+      this.returned = false,
+      this.id,
+      this.quantity = 1,
+      this.returnRequested = false});
+
+  factory CartItem.fromJson(
+          Map<String, dynamic> j, Map<int, String> categoryNames) =>
+      CartItem(
+        Book.fromJson(j['book'], categoryNames),
+        returnDate: DateTime.parse(j['return_date']),
+        returned: j['return_state'] == 'returned',
+        id: j['id'],
+        quantity: j['quantity'],
+        returnRequested: j['return_state'] == 'return_requested',
+      );
 }

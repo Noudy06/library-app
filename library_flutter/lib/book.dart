@@ -17,14 +17,15 @@ class Book {
     required this.description,
   });
 
-  // جاهزة للربط مع الباك لاحقاً
-  factory Book.fromJson(Map<String, dynamic> j) => Book(
-    id: j['id'],
-    name: j['name'],
-    category: j['category'],
-    author: j['author'],
-    price: (j['price'] as num).toDouble(),
-    copies: j['copies'],
-    description: j['description'] ?? '',
-  );
+  factory Book.fromJson(
+          Map<String, dynamic> j, Map<int, String> categoryNames) =>
+      Book(
+        id: j['id'],
+        name: j['name_ar'],
+        category: categoryNames[j['category_id']] ?? '',
+        author: j['author_ar'],
+        price: (j['price'] as num).toDouble(),
+        copies: j['quantity'],
+        description: j['description_ar'] ?? '',
+      );
 }

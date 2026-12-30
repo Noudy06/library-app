@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'app_background.dart';
 import 'app_colors.dart';
 import 'custom_text_field.dart';
-import 'home_screen.dart';
+import 'otp_screen.dart';
 import 'auth_service.dart';
-import 'token_storage.dart';
 
 class RegisterScreen extends StatefulWidget {
   final bool isArabic;
@@ -42,7 +41,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     'phoneLabel': 'رقم الهاتف',
     'phoneError': 'رقم الموبايل غير صحيح',
     'passwordLabel': 'كلمة السر',
-    'passwordError': 'كلمة السر 6 أحرف على الأقل',
+    'passwordError': '8 أحرف على الأقل: حرف كبير وصغير ورقم ورمز',
     'confirmLabel': 'تأكيد كلمة السر',
     'confirmError': 'كلمتا السر غير متطابقتين',
     'submitBtn': 'إنشاء حساب',
@@ -60,7 +59,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     'phoneLabel': 'Phone Number',
     'phoneError': 'Invalid phone number',
     'passwordLabel': 'Password',
-    'passwordError': 'Password must be at least 6 characters',
+    'passwordError': '8+ characters: upper, lower, number, symbol',
     'confirmLabel': 'Confirm Password',
     'confirmError': 'Passwords do not match',
     'submitBtn': 'Sign Up',
@@ -85,6 +84,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return emailRegex.hasMatch(value);
   }
 
+  bool _isStrongPassword(String v) =>
+      v.length >= 8 &&
+      v.contains(RegExp(r'[a-z]')) &&
+      v.contains(RegExp(r'[A-Z]')) &&
+      v.contains(RegExp(r'\d')) &&
+      v.contains(RegExp(r'[^A-Za-z0-9]'));
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -99,12 +105,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
     setState(() => _loading = false);
 
     if (result.ok) {
-      await TokenStorage.save(result.token!, result.name ?? '');
-      if (!mounted) return;
-      Navigator.pushAndRemoveUntil(
+      Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => HomeScreen(isArabic: _isArabic)),
-            (_) => false,
+        MaterialPageRoute(
+          builder: (_) => OtpScreen(
+            email: _emailController.text.trim(),
+            isArabic: _isArabic,
+          ),
+        ),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -229,9 +237,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           label: _t['phoneLabel']!,
                           icon: Icons.phone,
                           keyboardType: TextInputType.phone,
-                          validator: (v) => (v == null || v.trim().length < 10)
-                              ? _t['phoneError']
-                              : null,
+                          validator: (v) =>
+                              RegExp(r'^\d{10}$').hasMatch(v?.trim() ?? '')
+                              ? null
+                              : _t['phoneError'],
                         ),
                         const SizedBox(height: 14),
 
@@ -240,9 +249,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           label: _t['passwordLabel']!,
                           icon: Icons.lock,
                           isPassword: true,
-                          validator: (v) => (v == null || v.length < 6)
-                              ? _t['passwordError']
-                              : null,
+                          validator: (v) => _isStrongPassword(v ?? '')
+                              ? null
+                              : _t['passwordError'],
                         ),
                         const SizedBox(height: 14),
 

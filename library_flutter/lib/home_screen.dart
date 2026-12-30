@@ -6,7 +6,7 @@ import 'book_details_screen.dart';
 import 'login_screen.dart';
 import 'book.dart';
 import 'book_service.dart';
-import 'token_storage.dart';
+import 'auth_service.dart';
 import 'cart_screen.dart';
 import 'orders_screen.dart';
 import 'cart_item.dart';
@@ -68,7 +68,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }).toList();
 
   Future<void> _logout() async {
-    await TokenStorage.clear();
+    await AuthService.logout();
     if (!mounted) return;
     Navigator.pushAndRemoveUntil(
       context,

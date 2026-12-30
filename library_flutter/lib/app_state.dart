@@ -2,16 +2,15 @@ import 'package:flutter/foundation.dart';
 import 'book.dart';
 import 'cart_item.dart';
 import 'order.dart';
+import 'order_service.dart';
 
-// حالة مؤقتة لحد ما نربطها بالباك
+// السلة والمفضلة بالتطبيق، والطلبات والأرشيف من السيرفر
 class AppState {
   static final ValueNotifier<List<CartItem>> cart = ValueNotifier([]);
   static final ValueNotifier<Set<int>> favorites = ValueNotifier({});
   static final ValueNotifier<List<Order>> orders = ValueNotifier([]);
   // أرشيف الكتب اللي رجعت (الكتب المقروءة)
   static final ValueNotifier<List<CartItem>> archive = ValueNotifier([]);
-
-  static int _nextOrderId = 1;
 
   static bool addToCart(Book b) {
     if (cart.value.any((x) => x.book.id == b.id)) return false;
@@ -37,27 +36,12 @@ class AppState {
     favorites.value = s;
   }
 
-  // إنشاء طلب من محتويات السلة ثم تفريغ السلة
-  static Order? placeOrder({required String location, required String payment}) {
-    if (cart.value.isEmpty) return null;
-    final order = Order(
-      id: _nextOrderId++,
-      items: List.of(cart.value),
-      location: location,
-      payment: payment,
-      createdAt: DateTime.now(),
-    );
-    orders.value = [order, ...orders.value]; // الأحدث أولاً
+  // إرسال طلب من محتويات السلة ثم تفريغ السلة
+  static Future<void> placeOrder(
+      {required String location, required String payment}) async {
+    if (cart.value.isEmpty) return;
+    await OrderService.place(cart.value, location, payment);
     cart.value = [];
-    return order;
-  }
-
-  // إرجاع كتاب واحد من الطلب → ينتقل للأرشيف
-  static void returnBook(CartItem item) {
-    if (item.returned) return;
-    item.returned = true;
-    archive.value = [item, ...archive.value];
-    orders.value = [...orders.value]; // تحديث شاشة الطلبات
   }
 
   // تفريغ كل شيء عند تسجيل الخروج
@@ -66,6 +50,5 @@ class AppState {
     favorites.value = {};
     orders.value = [];
     archive.value = [];
-    _nextOrderId = 1;
   }
 }

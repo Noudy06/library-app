@@ -63,13 +63,13 @@ class AdminBook {
     quantity: int.parse(j['quantity'].toString()),
   );
 
-  // الحقول الإنكليزية الفاضية ما بنرسلها
+  // السيرفر بيطلب الاسم والمؤلف باللغتين، فإذا الإنكليزي فاضي بنرسل العربي
   Map<String, dynamic> toJson() => {
     'category_id': categoryId,
     'name_ar': nameAr,
-    if (nameEn != null && nameEn!.isNotEmpty) 'name_en': nameEn,
+    'name_en': _pick(false, nameAr, nameEn),
     'author_ar': authorAr,
-    if (authorEn != null && authorEn!.isNotEmpty) 'author_en': authorEn,
+    'author_en': _pick(false, authorAr, authorEn),
     'description_ar': descriptionAr,
     if (descriptionEn != null && descriptionEn!.isNotEmpty)
       'description_en': descriptionEn,

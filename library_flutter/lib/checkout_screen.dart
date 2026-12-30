@@ -3,6 +3,7 @@ import 'app_background.dart';
 import 'app_colors.dart';
 import 'app_state.dart';
 import 'custom_text_field.dart';
+import 'order_service.dart';
 
 class CheckoutScreen extends StatefulWidget {
   final bool isArabic;
@@ -15,6 +16,7 @@ class CheckoutScreen extends StatefulWidget {
 class _CheckoutScreenState extends State<CheckoutScreen> {
   final _locationController = TextEditingController();
   String _payment = 'cash'; // 'cash' | 'credit'
+  bool _sending = false;
 
   Map<String, String> get _t => widget.isArabic
       ? {
@@ -46,15 +48,24 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     super.dispose();
   }
 
-  void _confirm() {
+  Future<void> _confirm() async {
     final loc = _locationController.text.trim();
     if (loc.isEmpty) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(_t['needLocation']!)));
       return;
     }
-    AppState.placeOrder(location: loc, payment: _payment);
-    Navigator.pop(context, true); // true = تم الطلب
+    setState(() => _sending = true);
+    try {
+      await AppState.placeOrder(location: loc, payment: _payment);
+      if (!mounted) return;
+      Navigator.pop(context, true); // true = تم الطلب
+    } on OrderException catch (e) {
+      if (!mounted) return;
+      setState(() => _sending = false);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
+    }
   }
 
   Widget _payChip(String label, bool on, VoidCallback tap) => InkWell(
@@ -166,7 +177,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       width: double.infinity,
                       height: 54,
                       child: ElevatedButton(
-                        onPressed: _confirm,
+                        onPressed: _sending ? null : _confirm,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.gold,
                           foregroundColor: AppColors.bgBottom,

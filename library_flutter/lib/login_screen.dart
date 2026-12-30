@@ -3,6 +3,7 @@ import 'app_background.dart';
 import 'app_colors.dart';
 import 'custom_text_field.dart';
 import 'home_screen.dart';
+import 'otp_screen.dart';
 import 'register_screen.dart';
 import 'auth_service.dart';
 import 'token_storage.dart';
@@ -40,6 +41,7 @@ class _LoginScreenState extends State<LoginScreen> {
     'loginBtn': 'تسجيل الدخول',
     'noAccount': 'ليس لديك حساب؟ إنشاء حساب جديد',
     'invalid_credentials': 'رقم الهاتف أو كلمة السر غير صحيحة',
+    'not_borrower': 'هذا الحساب لصاحب المكتبة، استخدم لوحة التحكم',
     'network': 'تعذر الاتصال بالخادم',
   }
       : {
@@ -51,6 +53,7 @@ class _LoginScreenState extends State<LoginScreen> {
     'loginBtn': 'Log In',
     'noAccount': "Don't have an account? Sign Up",
     'invalid_credentials': 'Wrong phone or password',
+    'not_borrower': 'This is a librarian account, use the dashboard',
     'network': 'Cannot reach the server',
   };
 
@@ -79,6 +82,14 @@ class _LoginScreenState extends State<LoginScreen> {
         context,
         MaterialPageRoute(builder: (_) => HomeScreen(isArabic: _isArabic)),
             (_) => false,
+      );
+    } else if (result.error == 'not_verified') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) =>
+              OtpScreen(email: result.email!, isArabic: _isArabic),
+        ),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
