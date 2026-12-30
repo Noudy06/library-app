@@ -1,228 +1,259 @@
-import 'package:flutter/material.dart';
 import 'app_background.dart';
 import 'app_colors.dart';
+import 'package:flutter/material.dart';
+
+import 'login_screen.dart';
+import 'token_storage.dart';
 
 class SettingsScreen extends StatefulWidget {
-  final bool isArabic;
-  const SettingsScreen({super.key, this.isArabic = true});
+final bool isArabic;
 
-  @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
+const SettingsScreen({super.key, this.isArabic = true});
+
+@override
+State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  // محلي حالياً لحد ما نربطه بثيم عام
-  bool _isDark = true;
 
-  Map<String, String> get _t => widget.isArabic
-      ? {
-          'title': 'الإعدادات',
-          'profile': 'الملف الشخصي',
-          'theme': 'الوضع',
-          'light': 'فاتح',
-          'dark': 'داكن',
-          'about': 'من نحن',
-          'notifications': 'الإشعارات',
-        }
-      : {
-          'title': 'Settings',
-          'profile': 'Profile',
-          'theme': 'Light / Dark',
-          'light': 'Light',
-          'dark': 'Dark',
-          'about': 'About Us',
-          'notifications': 'Notifications',
-        };
+Map<String, String> get _t => widget.isArabic
+? {
+'title': 'الإعدادات',
+'profile': 'الملف الشخصي',
+'about': 'من نحن',
+'notifications': 'الإشعارات',
+'logout': 'تسجيل الخروج',
+'logoutMessage': 'هل أنت متأكد أنك تريد تسجيل الخروج؟',
+'cancel': 'إلغاء',
+}
+    : {
+'title': 'Settings',
+'profile': 'Profile',
+'about': 'About Us',
+'notifications': 'Notifications',
+'logout': 'Log Out',
+'logoutMessage': 'Are you sure you want to log out?',
+'cancel': 'Cancel',
+};
 
-  void _showAbout() {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        backgroundColor: AppColors.bgMid,
-        title: Text(
-          _t['about']!,
-          style: const TextStyle(
-              color: AppColors.gold, fontWeight: FontWeight.bold),
-        ),
-        content: Text(
-          widget.isArabic
-              ? 'TIME FOR BOOKS\nمكتبتك المفضلة في متناول يدك.\nالإصدار 1.0.0'
-              : 'TIME FOR BOOKS\nYour favorite library in your hands.\nVersion 1.0.0',
-          style: const TextStyle(color: AppColors.cream, height: 1.6),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              widget.isArabic ? 'حسناً' : 'OK',
-              style: const TextStyle(color: AppColors.gold),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+// تسجيل الخروج
+Future<void> _logout() async {
+final confirm = await showDialog<bool>(
+context: context,
+builder: (dialogContext) => AlertDialog(
+backgroundColor: AppColors.bgMid,
+title: Text(
+_t['logout']!,
+style: const TextStyle(
+color: AppColors.gold,
+fontWeight: FontWeight.bold,
+),
+),
+content: Text(
+_t['logoutMessage']!,
+style: const TextStyle(
+color: AppColors.cream,
+fontSize: 15,
+),
+),
+actions: [
+TextButton(
+onPressed: () => Navigator.pop(dialogContext, false),
+child: Text(
+_t['cancel']!,
+style: const TextStyle(color: AppColors.cream),
+),
+),
+TextButton(
+onPressed: () => Navigator.pop(dialogContext, true),
+child: Text(
+_t['logout']!,
+style: const TextStyle(
+color: Colors.redAccent,
+fontWeight: FontWeight.bold,
+),
+),
+),
+],
+),
+);
 
-  Widget _tile({
-    required IconData icon,
-    required String title,
-    required VoidCallback onTap,
-  }) =>
-      Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        decoration: BoxDecoration(
-          color: AppColors.chip,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0x80F8E7C9)),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            child: Row(children: [
-              Icon(icon, color: AppColors.gold),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    color: AppColors.cream,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const Icon(Icons.arrow_forward_ios,
-                  color: AppColors.cream, size: 15),
-            ]),
-          ),
-        ),
-      );
+if (confirm != true || !mounted) return;
 
-  Widget _themeChip(String label, bool on, VoidCallback tap) => InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: tap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(
-            color: on ? AppColors.gold : Colors.transparent,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.cream),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: on ? AppColors.bgBottom : AppColors.cream,
-              fontWeight: FontWeight.w600,
-              fontSize: 13,
-            ),
-          ),
-        ),
-      );
+// حذف بيانات تسجيل الدخول
+await TokenStorage.clear();
 
-  @override
-  Widget build(BuildContext context) {
-    return Directionality(
-      textDirection:
-          widget.isArabic ? TextDirection.rtl : TextDirection.ltr,
-      child: Scaffold(
-        backgroundColor: AppColors.bgBottom,
-        body: AppBackground(
-          child: SafeArea(
-            child: Column(children: [
-              // Header
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 8, 16, 0),
-                child: Row(children: [
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new,
-                        color: AppColors.cream),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                  Text(
-                    _t['title']!,
-                    style: const TextStyle(
-                      color: AppColors.cream,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ]),
-              ),
+if (!mounted) return;
 
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    // Profile — placeholder، لاحقاً
-                    _tile(
-                      icon: Icons.person_outline,
-                      title: _t['profile']!,
-                      onTap: () {
-                        // لاحقاً: شاشة الملف الشخصي
-                      },
-                    ),
+// العودة إلى شاشة تسجيل الدخول
+Navigator.pushAndRemoveUntil(
+context,
+MaterialPageRoute(
+builder: (_) => LoginScreen(isArabic: widget.isArabic),
+),
+(route) => false,
+);
+}
 
-                    // Light / Dark (داخل نفس الصفحة)
-                    Container(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: AppColors.chip,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0x80F8E7C9)),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(children: [
-                            const Icon(Icons.brightness_6_outlined,
-                                color: AppColors.gold),
-                            const SizedBox(width: 12),
-                            Text(
-                              _t['theme']!,
-                              style: const TextStyle(
-                                color: AppColors.cream,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ]),
-                          const SizedBox(height: 10),
-                          Row(children: [
-                            _themeChip(_t['light']!, !_isDark,
-                                () => setState(() => _isDark = false)),
-                            const SizedBox(width: 10),
-                            _themeChip(_t['dark']!, _isDark,
-                                () => setState(() => _isDark = true)),
-                          ]),
-                        ],
-                      ),
-                    ),
+// نافذة من نحن
+void _showAbout() {
+showDialog(
+context: context,
+builder: (_) => AlertDialog(
+backgroundColor: AppColors.bgMid,
+title: Text(
+_t['about']!,
+style: const TextStyle(
+color: AppColors.gold,
+fontWeight: FontWeight.bold,
+),
+),
+content: Text(
+widget.isArabic
+? 'TIME FOR BOOKS\nمكتبتك المفضلة في متناول يدك.\nالإصدار 1.0.0'
+    : 'TIME FOR BOOKS\nYour favorite library in your hands.\nVersion 1.0.0',
+style: const TextStyle(
+color: AppColors.cream,
+height: 1.6,
+),
+),
+actions: [
+TextButton(
+onPressed: () => Navigator.pop(context),
+child: Text(
+widget.isArabic ? 'حسناً' : 'OK',
+style: const TextStyle(color: AppColors.gold),
+),
+),
+],
+),
+);
+}
 
-                    // About Us
-                    _tile(
-                      icon: Icons.info_outline,
-                      title: _t['about']!,
-                      onTap: _showAbout,
-                    ),
+// عناصر الإعدادات
+Widget _tile({
+required IconData icon,
+required String title,
+required VoidCallback onTap,
+}) =>
+Container(
+margin: const EdgeInsets.only(bottom: 12),
+decoration: BoxDecoration(
+color: AppColors.chip,
+borderRadius: BorderRadius.circular(16),
+border: Border.all(color: const Color(0x80F8E7C9)),
+),
+child: InkWell(
+borderRadius: BorderRadius.circular(16),
+onTap: onTap,
+child: Padding(
+padding: const EdgeInsets.symmetric(
+horizontal: 14,
+vertical: 14,
+),
+child: Row(
+children: [
+Icon(icon, color: AppColors.gold),
+const SizedBox(width: 12),
+Expanded(
+child: Text(
+title,
+style: const TextStyle(
+color: AppColors.cream,
+fontSize: 16,
+fontWeight: FontWeight.w600,
+),
+),
+),
+const Icon(
+Icons.arrow_forward_ios,
+color: AppColors.cream,
+size: 15,
+),
+],
+),
+),
+),
+);
 
-                    // Notifications — placeholder، لاحقاً
-                    _tile(
-                      icon: Icons.notifications_none,
-                      title: _t['notifications']!,
-                      onTap: () {
-                        // لاحقاً: شاشة الإشعارات
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
+@override
+Widget build(BuildContext context) {
+return Directionality(
+textDirection:
+widget.isArabic ? TextDirection.rtl : TextDirection.ltr,
+child: Scaffold(
+backgroundColor: AppColors.bgBottom,
+body: AppBackground(
+child: SafeArea(
+child: Column(
+children: [
+// Header
+Padding(
+padding: const EdgeInsets.fromLTRB(8, 8, 16, 0),
+child: Row(
+children: [
+IconButton(
+icon: const Icon(
+Icons.arrow_back_ios_new,
+color: AppColors.cream,
+),
+onPressed: () => Navigator.pop(context),
+),
+Text(
+_t['title']!,
+style: const TextStyle(
+color: AppColors.cream,
+fontSize: 20,
+fontWeight: FontWeight.w800,
+),
+),
+],
+),
+),
+
+Expanded(
+child: ListView(
+padding: const EdgeInsets.all(16),
+children: [
+// Profile
+_tile(
+icon: Icons.person_outline,
+title: _t['profile']!,
+onTap: () {
+// لاحقاً: شاشة الملف الشخصي
+},
+),
+
+// About Us
+_tile(
+icon: Icons.info_outline,
+title: _t['about']!,
+onTap: _showAbout,
+),
+
+// Notifications
+_tile(
+icon: Icons.notifications_none,
+title: _t['notifications']!,
+onTap: () {
+// لاحقاً: شاشة الإشعارات
+},
+),
+
+// Logout
+_tile(
+icon: Icons.logout_rounded,
+title: _t['logout']!,
+onTap: _logout,
+),
+],
+),
+),
+],
+),
+),
+),
+),
+);
+}
 }
