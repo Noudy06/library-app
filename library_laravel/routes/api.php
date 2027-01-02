@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\OrderController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BookController;
@@ -40,6 +41,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/orders', [OrderController::class, 'store']);
         Route::patch('/orders/{order}/accept-available', [OrderController::class, 'acceptAvailable']);
         Route::patch('/orders/{order}/items/{item}/return-request', [OrderController::class, 'requestReturn']);
+
+        Route::get('/favorites', [FavoriteController::class, 'index']);
+        Route::post('/favorites', [FavoriteController::class, 'store']);
+        Route::delete('/favorites/{book}', [FavoriteController::class, 'destroy']);
     });
 
     Route::middleware('role:librarian')->group(function () {

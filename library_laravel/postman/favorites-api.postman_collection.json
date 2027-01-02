@@ -1,0 +1,641 @@
+{
+  "info": {
+    "_postman_id": "b2d8f1a4-3c6e-4f7a-8d90-1e5a7c9b3f26",
+    "name": "Library API - Favorites Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Login as borrower",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "const b = pm.response.json();",
+              "const t = (b.data && b.data.token) || b.token;",
+              "pm.test(\"got borrower token\", () => pm.expect(t).to.be.a(\"string\"));",
+              "pm.collectionVariables.set(\"borrowerToken\", t);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/auth/login",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"login\": \"0988888888\",\n  \"password\": \"Password@1234\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "2. Login as librarian",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "const b = pm.response.json();",
+              "const t = (b.data && b.data.token) || b.token;",
+              "pm.test(\"got librarian token\", () => pm.expect(t).to.be.a(\"string\"));",
+              "pm.collectionVariables.set(\"token\", t);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/auth/login",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"login\": \"0999999999\",\n  \"password\": \"password123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "3. Cleanup: remove favorite if it exists -> 200 or 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200 or 404\", () => pm.expect([200, 404]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/favorites/{{bookId}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "favorites",
+            "{{bookId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. List favorites without token -> 401",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/favorites",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "favorites"
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Librarian lists favorites -> 403",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/favorites",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "favorites"
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Librarian adds favorite -> 403",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/favorites",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "favorites"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"book_id\": {{bookId}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "7. Add without book_id -> 422",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"book_id error\", () => pm.expect(pm.response.json().errors).to.have.property(\"book_id\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/favorites",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "favorites"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "8. Add a non-existent book -> 422",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"book_id error\", () => pm.expect(pm.response.json().errors).to.have.property(\"book_id\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/favorites",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "favorites"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"book_id\": 999999\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "9. Add favorite -> 201",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+              "const body = pm.response.json(); const payload = (body && body.data !== undefined) ? body.data : body;",
+              "pm.test(\"same book\", () => pm.expect(String(payload.book_id)).to.eql(String(pm.collectionVariables.get(\"bookId\"))));",
+              "pm.test(\"book details included\", () => pm.expect(payload.book).to.be.an(\"object\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/favorites",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "favorites"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"book_id\": {{bookId}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "10. Add the same book again -> 200 (no duplicate)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/favorites",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "favorites"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"book_id\": {{bookId}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "11. List favorites -> 200 and the book appears once",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json(); const payload = (body && body.data !== undefined) ? body.data : body;",
+              "pm.test(\"book appears exactly once\", () => pm.expect(payload.filter(f => String(f.book_id) === String(pm.collectionVariables.get(\"bookId\"))).length).to.eql(1));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/favorites",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "favorites"
+          ]
+        }
+      }
+    },
+    {
+      "name": "12. Remove favorite -> 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/favorites/{{bookId}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "favorites",
+            "{{bookId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "13. Remove again -> 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/favorites/{{bookId}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "favorites",
+            "{{bookId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "14. Remove a non-existent book -> 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/favorites/999999",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "favorites",
+            "999999"
+          ]
+        }
+      }
+    },
+    {
+      "name": "15. List after removal: the book is gone -> 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json(); const payload = (body && body.data !== undefined) ? body.data : body;",
+              "pm.test(\"book not in list\", () => pm.expect(payload.some(f => String(f.book_id) === String(pm.collectionVariables.get(\"bookId\")))).to.be.false);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{borrowerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/favorites",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "favorites"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:8000/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "borrowerToken",
+      "value": ""
+    },
+    {
+      "key": "bookId",
+      "value": "1"
+    }
+  ]
+}
