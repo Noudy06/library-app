@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import '../app_language.dart';
 import '../token_storage.dart';
 import 'admin_book_service.dart';
 
@@ -87,6 +88,7 @@ class AdminOrderService {
     final token = await TokenStorage.readToken();
     return {
       'Accept': 'application/json',
+      'Accept-Language': AppLanguage.code,
       'Content-Type': 'application/json',
       'Authorization': 'Bearer $token',
     };
@@ -98,7 +100,8 @@ class AdminOrderService {
   // يرمي رسالة الخطأ اللي رجعها السيرفر
   static void _check(http.Response res) {
     if (res.statusCode >= 200 && res.statusCode < 300) return;
-    String message = 'حدث خطأ (${res.statusCode})';
+    String message = AppLanguage.pick('حدث خطأ (${res.statusCode})',
+        'Something went wrong (${res.statusCode})');
     try {
       final d = _decode(res);
       if (d is Map && d['message'] != null) message = d['message'].toString();

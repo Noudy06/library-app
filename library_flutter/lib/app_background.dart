@@ -7,18 +7,9 @@ class AppBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      height: double.infinity,
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [AppColors.bgTop, AppColors.bgMid, AppColors.bgBottom],
-          stops: [0.0, 0.55, 1.0],
-        ),
-      ),
-      child: child,
+    return Material(
+      color: AppColors.bgBottom,
+      child: SizedBox.expand(child: child),
     );
   }
 }

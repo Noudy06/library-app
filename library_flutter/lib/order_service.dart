@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'app_language.dart';
 import 'app_state.dart';
 import 'auth_service.dart';
 import 'book_service.dart';
@@ -32,7 +33,7 @@ class OrderService {
   static Future<void> load() async {
     final list = await _send('GET', '/orders') as List;
     final orders = [
-      for (final o in list) Order.fromJson(o, BookService.categoryNames),
+      for (final o in list) Order.fromJson(o, BookService.categories),
     ];
     AppState.orders.value = orders;
     AppState.archive.value = [
@@ -57,6 +58,7 @@ class OrderService {
     try {
       final req = http.Request(method, Uri.parse('${AuthService.baseUrl}$path'));
       req.headers['Accept'] = 'application/json';
+      req.headers['Accept-Language'] = AppLanguage.code;
       req.headers['Authorization'] = 'Bearer ${await TokenStorage.readToken()}';
       if (body != null) {
         req.headers['Content-Type'] = 'application/json';
@@ -64,17 +66,17 @@ class OrderService {
       }
       res = await http.Response.fromStream(await req.send());
     } catch (_) {
-      throw const OrderException('تعذر الاتصال بالخادم');
+      throw OrderException(AppLanguage.pick(
+          'تعذر الاتصال بالخادم', 'Cannot reach the server'));
     }
 
-    if (res.statusCode == 401) {
-      throw const OrderException('انتهت الجلسة، سجّل الدخول من جديد');
-    }
     final data = jsonDecode(utf8.decode(res.bodyBytes));
     if (res.statusCode >= 200 && res.statusCode < 300) return data;
 
     final message = data['message']?.toString() ?? '';
-    throw OrderException(
-        message.isEmpty ? 'حدث خطأ (${res.statusCode})' : message);
+    throw OrderException(message.isEmpty
+        ? AppLanguage.pick('حدث خطأ (${res.statusCode})',
+            'Something went wrong (${res.statusCode})')
+        : message);
   }
 }

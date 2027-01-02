@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'app_language.dart';
 import 'auth_service.dart';
 
 class OtpService {
@@ -50,6 +51,7 @@ class OtpService {
         Uri.parse('${AuthService.baseUrl}$path'),
         headers: {
           'Accept': 'application/json',
+          'Accept-Language': AppLanguage.code,
           'Content-Type': 'application/json',
         },
         body: jsonEncode(body),

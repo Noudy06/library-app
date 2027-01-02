@@ -15,14 +15,14 @@ class RoleMiddleware
         if (! $user) {
             return response()->json([
                 'status'  => false,
-                'message' => 'غير مصادق عليه',
+                'message' => __('messages.unauthenticated'),
             ], 401);
         }
 
         if ($user->role !== $role) {
             return response()->json([
                 'status'  => false,
-                'message' => 'غير مصرح لك بالوصول إلى هذا المورد',
+                'message' => __('messages.forbidden'),
             ], 403);
         }
 

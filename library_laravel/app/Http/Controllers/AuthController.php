@@ -32,7 +32,7 @@ class AuthController extends Controller
 
         return response()->json([
             'status' => true,
-            'message' => 'تم إنشاء الحساب، أرسلنا رمز التأكيد إلى بريدك الإلكتروني',
+            'message' => __('messages.account_created'),
             'data' => [
                 'user' => $user,
             ],
@@ -47,21 +47,21 @@ class AuthController extends Controller
         if ($user->email_verified_at) {
             return response()->json([
                 'status' => false,
-                'message' => 'البريد الإلكتروني مؤكد مسبقاً',
+                'message' => __('messages.email_already_verified'),
             ], 422);
         }
 
         if (!$user->email_code || $user->email_code_attempts >= 5) {
             return response()->json([
                 'status' => false,
-                'message' => 'انتهت المحاولات المسموحة، اطلب رمزاً جديداً',
+                'message' => __('messages.code_no_attempts'),
             ], 429);
         }
 
         if (now()->greaterThan($user->email_code_expires_at)) {
             return response()->json([
                 'status' => false,
-                'message' => 'انتهت صلاحية الرمز، اطلب رمزاً جديداً',
+                'message' => __('messages.code_expired'),
             ], 422);
         }
 
@@ -71,7 +71,7 @@ class AuthController extends Controller
 
             return response()->json([
                 'status' => false,
-                'message' => 'الرمز غير صحيح',
+                'message' => __('messages.code_wrong'),
                 'data' => [
                     'attempts_left' => 5 - $user->email_code_attempts,
                 ],
@@ -88,7 +88,7 @@ class AuthController extends Controller
 
         return response()->json([
             'status' => true,
-            'message' => 'تم تأكيد البريد الإلكتروني بنجاح',
+            'message' => __('messages.email_verified'),
             'data' => [
                 'user' => $user,
                 'token' => $token,
@@ -103,7 +103,7 @@ class AuthController extends Controller
         if ($user->email_verified_at) {
             return response()->json([
                 'status' => false,
-                'message' => 'البريد الإلكتروني مؤكد مسبقاً',
+                'message' => __('messages.email_already_verified'),
             ], 422);
         }
 
@@ -111,7 +111,7 @@ class AuthController extends Controller
 
         return response()->json([
             'status' => true,
-            'message' => 'أرسلنا رمزاً جديداً إلى بريدك الإلكتروني',
+            'message' => __('messages.code_sent'),
         ]);
     }
 
@@ -138,14 +138,14 @@ class AuthController extends Controller
         if (!$user || !Hash::check($validatedData['password'], $user->password)) {
             return response()->json([
                 'status' => false,
-                'message' => 'بيانات الدخول غير صحيحة',
+                'message' => __('messages.login_wrong'),
             ], 401);
         }
 
         if (!$user->email_verified_at) {
             return response()->json([
                 'status' => false,
-                'message' => 'يجب تأكيد البريد الإلكتروني أولاً',
+                'message' => __('messages.email_not_verified'),
                 'data' => [
                     'email' => $user->email,
                 ],
@@ -156,7 +156,7 @@ class AuthController extends Controller
 
         return response()->json([
             'status' => true,
-            'message' => 'تم تسجيل الدخول بنجاح',
+            'message' => __('messages.login_done'),
             'data' => [
                 'user' => $user,
                 'token' => $token,
@@ -170,7 +170,7 @@ class AuthController extends Controller
 
         return response()->json([
             'status' => true,
-            'message' => 'تم تسجيل الخروج بنجاح',
+            'message' => __('messages.logout_done'),
         ]);
     }
 
@@ -178,7 +178,7 @@ class AuthController extends Controller
     {
         return response()->json([
             'status' => true,
-            'message' => 'بيانات الملف الشخصي',
+            'message' => __('messages.profile'),
             'data' => [
                 'user' => $request->user(),
             ],

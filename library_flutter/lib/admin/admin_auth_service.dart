@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import '../app_language.dart';
 import '../token_storage.dart';
 
 class AdminAuthResult {
@@ -27,9 +28,10 @@ class AdminAuthService {
   static const _mockPhone = '0999999999';
   static const _mockPassword = 'Admin1234';
 
-  static const _headers = {
+  static Map<String, String> get _headers => {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
+    'Accept-Language': AppLanguage.code,
   };
 
   static Future<AdminAuthResult> login(String login, String password) async {

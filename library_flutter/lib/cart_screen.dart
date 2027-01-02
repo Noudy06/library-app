@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'app_background.dart';
 import 'app_colors.dart';
 import 'app_state.dart';
+import 'app_widgets.dart';
 import 'book.dart';
+import 'book_cover.dart';
 import 'cart_item.dart';
 import 'checkout_screen.dart';
 
@@ -13,6 +15,7 @@ class CartScreen extends StatelessWidget {
   Map<String, String> get _t => isArabic
       ? {
           'title': 'سلتي',
+          'price': 'السعر',
           'returnDate': 'تاريخ الإرجاع',
           'pickDate': 'اختر التاريخ',
           'empty': 'سلتك فارغة، أضف كتباً من الرئيسية',
@@ -23,6 +26,7 @@ class CartScreen extends StatelessWidget {
         }
       : {
           'title': 'My Stack',
+          'price': 'Price',
           'returnDate': 'Return date',
           'pickDate': 'Pick a date',
           'empty': 'Your stack is empty. Add books from Home.',
@@ -69,6 +73,93 @@ class CartScreen extends StatelessWidget {
     }
   }
 
+  Widget _dateButton(BuildContext context, CartItem it) {
+    final date = it.returnDate;
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () => _pickDate(context, it.book, date),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: date == null ? null : AppColors.bgMid,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+              color: date == null ? AppColors.gold : AppColors.bgMid),
+        ),
+        child: Row(children: [
+          const Icon(Icons.calendar_today_outlined,
+              color: AppColors.gold, size: 20),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(_t['returnDate']!,
+                      style: const TextStyle(
+                          color: AppColors.muted, fontSize: 14)),
+                  Text(date == null ? _t['pickDate']! : _fmt(date),
+                      style: TextStyle(
+                          color:
+                              date == null ? AppColors.gold : AppColors.cream,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600)),
+                ]),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _item(BuildContext context, CartItem it) {
+    final b = it.book;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 20),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.line)),
+      ),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(
+            width: 96,
+            height: 135,
+            child: BookCover(b, title: b.name(isArabic))),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(b.name(isArabic),
+                            style: const TextStyle(
+                                color: AppColors.cream,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 17)),
+                        Text(b.author(isArabic),
+                            style: const TextStyle(
+                                color: AppColors.muted, fontSize: 15)),
+                        Text('${_t['price']!} ${b.price.toStringAsFixed(2)}',
+                            style: const TextStyle(
+                                color: AppColors.muted, fontSize: 15)),
+                      ]),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.delete_outline,
+                      color: AppColors.muted),
+                  onPressed: () => AppState.removeFromCart(b),
+                ),
+              ]),
+              const SizedBox(height: 8),
+              _dateButton(context, it),
+            ],
+          ),
+        ),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -78,22 +169,7 @@ class CartScreen extends StatelessWidget {
         body: AppBackground(
           child: SafeArea(
             child: Column(children: [
-              // Header
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 8, 16, 0),
-                child: Row(children: [
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new,
-                        color: AppColors.cream),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                  Text(_t['title']!,
-                      style: const TextStyle(
-                          color: AppColors.cream,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800)),
-                ]),
-              ),
+              AppHeader(_t['title']!),
 
               // قائمة الكتب
               Expanded(
@@ -103,91 +179,14 @@ class CartScreen extends StatelessWidget {
                     if (items.isEmpty) {
                       return Center(
                         child: Text(_t['empty']!,
-                            style: const TextStyle(color: AppColors.cream)),
+                            style: const TextStyle(
+                                color: AppColors.muted, fontSize: 16)),
                       );
                     }
                     return ListView.builder(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
                       itemCount: items.length,
-                      itemBuilder: (_, i) {
-                        final it = items[i];
-                        final b = it.book;
-                        return Container(
-                          margin: const EdgeInsets.only(bottom: 12),
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: AppColors.chip,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                                color: const Color(0x80F8E7C9)), // cream 50%
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(children: [
-                                const Icon(Icons.menu_book_rounded,
-                                    color: AppColors.cream),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(b.name,
-                                          style: const TextStyle(
-                                              color: AppColors.cream,
-                                              fontWeight: FontWeight.w700,
-                                              fontSize: 15)),
-                                      Text(b.author,
-                                          style: const TextStyle(
-                                              color: AppColors.cream,
-                                              fontSize: 12)),
-                                    ],
-                                  ),
-                                ),
-                                IconButton(
-                                  icon: const Icon(Icons.delete_outline,
-                                      color: AppColors.cream),
-                                  onPressed: () =>
-                                      AppState.removeFromCart(b),
-                                ),
-                              ]),
-                              const SizedBox(height: 8),
-
-                              // صف تاريخ الإرجاع
-                              Row(children: [
-                                Text(_t['returnDate']!,
-                                    style: const TextStyle(
-                                        color: AppColors.gold,
-                                        fontWeight: FontWeight.bold)),
-                                const Spacer(),
-                                InkWell(
-                                  borderRadius: BorderRadius.circular(20),
-                                  onTap: () =>
-                                      _pickDate(context, b, it.returnDate),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 14, vertical: 8),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0x33000000),
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(
-                                          color: AppColors.cream),
-                                    ),
-                                    child: Text(
-                                      it.returnDate == null
-                                          ? _t['pickDate']!
-                                          : _fmt(it.returnDate!),
-                                      style: const TextStyle(
-                                          color: AppColors.cream),
-                                    ),
-                                  ),
-                                ),
-                              ]),
-                            ],
-                          ),
-                        );
-                      },
+                      itemBuilder: (_, i) => _item(context, items[i]),
                     );
                   },
                 ),
@@ -200,27 +199,28 @@ class CartScreen extends StatelessWidget {
                   if (items.isEmpty) return const SizedBox.shrink();
                   final total =
                       items.fold<double>(0, (s, it) => s + it.book.price);
-                  return Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  return Container(
+                    color: AppColors.chip,
+                    padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
                     child: Row(children: [
-                      Text('${_t['total']!}: ${total.toStringAsFixed(2)}',
-                          style: const TextStyle(
-                              color: AppColors.cream,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold)),
-                      const Spacer(),
-                      ElevatedButton(
-                        onPressed: () => _sendOrder(context),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.gold,
-                          foregroundColor: AppColors.bgBottom,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30)),
+                      Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(_t['total']!,
+                                style: const TextStyle(
+                                    color: AppColors.muted, fontSize: 15)),
+                            Text(total.toStringAsFixed(2),
+                                style: const TextStyle(
+                                    color: AppColors.cream,
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w600)),
+                          ]),
+                      const SizedBox(width: 24),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () => _sendOrder(context),
+                          child: Text(_t['sendOrder']!),
                         ),
-                        child: Text(_t['sendOrder']!,
-                            style:
-                                const TextStyle(fontWeight: FontWeight.bold)),
                       ),
                     ]),
                   );

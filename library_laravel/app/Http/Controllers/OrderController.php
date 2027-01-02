@@ -25,7 +25,7 @@ class OrderController extends Controller
             ->exists();
 
         if ($hasOverdue) {
-            abort(422, 'لديك كتب متأخرة عن موعد الإرجاع، يجب إرجاعها أولاً');
+            abort(422, __('messages.has_overdue_books'));
         }
 
         $order = DB::transaction(function () use ($data, $userId) {
@@ -34,10 +34,10 @@ class OrderController extends Controller
                 ->keyBy('id');
 
             foreach ($data['items'] as $item) {
-                $book = $books->get($item['book_id']) ?? abort(404, 'الكتاب غير موجود');
+                $book = $books->get($item['book_id']) ?? abort(404, __('messages.book_not_found'));
 
                 if ($book->quantity < $item['quantity']) {
-                    abort(422, "الكمية المطلوبة غير متوفرة للكتاب: {$book->name_ar}");
+                    abort(422, __('messages.not_enough_copies', ['book' => $book->{'name_' . app()->getLocale()}]));
                 }
             }
 
@@ -74,7 +74,7 @@ class OrderController extends Controller
     public function show(Request $request, Order $order)
     {
         if ($request->user()->role === 'borrower' && $order->user_id !== $request->user()->id) {
-            abort(403);
+            abort(403, __('messages.forbidden'));
         }
 
         return response()->json($order->load(['items.book', 'user']));
@@ -90,11 +90,11 @@ class OrderController extends Controller
             $order = Order::with('items')->lockForUpdate()->findOrFail($order->id);
 
             if ($order->status === 'cancelled') {
-                abort(422, 'الطلب ملغي');
+                abort(422, __('messages.order_cancelled'));
             }
 
             if ($flow[$newStatus] !== $flow[$order->status] + 1) {
-                abort(422, 'يجب اتباع ترتيب الحالات: preparing ← shipped ← received');
+                abort(422, __('messages.wrong_status_order'));
             }
 
             if ($newStatus === 'shipped') {
@@ -115,10 +115,10 @@ class OrderController extends Controller
                             'cancel_reason' => 'out_of_stock',
                             'shortage_details' => $short,
                         ]);
-                        $message = 'تم إلغاء الطلب تلقائياً لعدم توفر كتاب أو أكثر، والمستعير يرى السبب في طلبه';
+                        $message = __('messages.cancelled_out_of_stock');
                     } else {
                         $order->update(['shortage_details' => $short]);
-                        $message = 'الكمية غير كافية. تم إبلاغ المستعير وبانتظار قراره (تقليص الكمية أو الإلغاء)';
+                        $message = __('messages.waiting_for_borrower');
                     }
 
                     return;
@@ -147,14 +147,14 @@ class OrderController extends Controller
         $user = $request->user();
 
         if ($user->role === 'borrower' && $order->user_id !== $user->id) {
-            abort(403);
+            abort(403, __('messages.forbidden'));
         }
 
         DB::transaction(function () use ($order, $user) {
             $order = Order::lockForUpdate()->findOrFail($order->id);
 
             if ($order->status !== 'preparing') {
-                abort(422, 'يمكن إلغاء الطلب فقط وهو قيد التحضير');
+                abort(422, __('messages.cancel_only_preparing'));
             }
 
             $order->update([
@@ -168,7 +168,7 @@ class OrderController extends Controller
 
     public function acceptAvailable(Request $request, Order $order)
     {
-        abort_if($order->user_id !== $request->user()->id, 403);
+        abort_if($order->user_id !== $request->user()->id, 403, __('messages.forbidden'));
 
         $message = null;
 
@@ -176,7 +176,7 @@ class OrderController extends Controller
             $order = Order::with('items')->lockForUpdate()->findOrFail($order->id);
 
             if (!$order->awaiting_decision) {
-                abort(422, 'لا يوجد قرار مطلوب على هذا الطلب');
+                abort(422, __('messages.no_decision_needed'));
             }
 
             $books = Book::whereIn('id', $order->items->pluck('book_id'))
@@ -193,7 +193,7 @@ class OrderController extends Controller
                     'cancel_reason' => 'out_of_stock',
                     'shortage_details' => $short,
                 ]);
-                $message = 'نفد أحد الكتب قبل تأكيد قرارك، تم إلغاء الطلب';
+                $message = __('messages.sold_out_before_accept');
                 return;
             }
 
@@ -207,8 +207,8 @@ class OrderController extends Controller
 
             $order->update(['shortage_details' => null]);
             $message = empty($short)
-                ? 'الكميات أصبحت متوفرة، الطلب جاهز للإرسال'
-                : 'تم تقليص الكميات حسب المتوفر، الطلب جاهز للإرسال';
+                ? __('messages.copies_available_again')
+                : __('messages.copies_reduced');
         });
 
         return $this->orderResponse($order, $message);
@@ -217,7 +217,7 @@ class OrderController extends Controller
     public function updatePaymentStatus(UpdatePaymentStatusRequest $request, Order $order)
     {
         if ($order->status === 'cancelled') {
-            abort(422, 'الطلب ملغي');
+            abort(422, __('messages.order_cancelled'));
         }
 
         $order->update($request->validated());
@@ -227,21 +227,21 @@ class OrderController extends Controller
 
     public function requestReturn(Request $request, Order $order, OrderItem $item)
     {
-        abort_if($order->user_id !== $request->user()->id, 403);
-        abort_if($item->order_id !== $order->id, 404);
+        abort_if($order->user_id !== $request->user()->id, 403, __('messages.forbidden'));
+        abort_if($item->order_id !== $order->id, 404, __('messages.not_found'));
 
         $updated = DB::transaction(function () use ($order, $item) {
             $order = Order::lockForUpdate()->findOrFail($order->id);
             $item = OrderItem::lockForUpdate()->findOrFail($item->id);
 
             if ($order->status !== 'received') {
-                abort(422, 'لا يمكن طلب الإرجاع قبل استلام الطلب');
+                abort(422, __('messages.return_before_received'));
             }
             if ($item->returned_at) {
-                abort(422, 'تم إرجاع هذا الكتاب مسبقاً');
+                abort(422, __('messages.already_returned'));
             }
             if ($item->return_requested_at) {
-                abort(422, 'تم إرسال طلب الإرجاع مسبقاً، بانتظار تأكيد المكتبة');
+                abort(422, __('messages.return_already_requested'));
             }
 
             $item->update(['return_requested_at' => now()]);
@@ -266,17 +266,17 @@ class OrderController extends Controller
 
     public function returnItem(Order $order, OrderItem $item)
     {
-        abort_if($item->order_id !== $order->id, 404);
+        abort_if($item->order_id !== $order->id, 404, __('messages.not_found'));
 
         $updated = DB::transaction(function () use ($order, $item) {
             $order = Order::lockForUpdate()->findOrFail($order->id);
             $item = OrderItem::lockForUpdate()->findOrFail($item->id);
 
             if ($order->status !== 'received') {
-                abort(422, 'لا يمكن تسجيل الإرجاع قبل استلام الطلب');
+                abort(422, __('messages.return_record_before_received'));
             }
             if ($item->returned_at) {
-                abort(422, 'تم إرجاع هذا الكتاب مسبقاً');
+                abort(422, __('messages.already_returned'));
             }
 
             Book::whereKey($item->book_id)->lockForUpdate()->firstOrFail()
@@ -292,13 +292,13 @@ class OrderController extends Controller
 
     public function rejectReturn(Order $order, OrderItem $item)
     {
-        abort_if($item->order_id !== $order->id, 404);
+        abort_if($item->order_id !== $order->id, 404, __('messages.not_found'));
 
         $updated = DB::transaction(function () use ($item) {
             $item = OrderItem::lockForUpdate()->findOrFail($item->id);
 
             if (!$item->return_requested_at || $item->returned_at) {
-                abort(422, 'لا يوجد طلب إرجاع معلّق على هذا الكتاب');
+                abort(422, __('messages.no_pending_return'));
             }
 
             $item->update(['return_requested_at' => null]);

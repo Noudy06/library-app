@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'app_theme.dart';
 import 'home_screen.dart';
 import 'login_screen.dart';
 import 'token_storage.dart';
@@ -13,6 +14,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Time For Books',
+      theme: appTheme,
       home: FutureBuilder<String?>(
         future: TokenStorage.readToken(),
         builder: (_, snap) {

@@ -19,7 +19,7 @@ class VerificationCodeMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'رمز تأكيد البريد الإلكتروني',
+            subject: __('messages.mail_subject'),
         );
     }
 
