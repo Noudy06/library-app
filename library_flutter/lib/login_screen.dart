@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'app_background.dart';
 import 'app_colors.dart';
+import 'app_language.dart';
+import 'app_widgets.dart';
 import 'custom_text_field.dart';
 import 'home_screen.dart';
 import 'otp_screen.dart';
@@ -84,16 +86,17 @@ class _LoginScreenState extends State<LoginScreen> {
             (_) => false,
       );
     } else if (result.error == 'not_verified') {
-      Navigator.push(
+      await Navigator.push(
         context,
         MaterialPageRoute(
           builder: (_) =>
               OtpScreen(email: result.email!, isArabic: _isArabic),
         ),
       );
+      if (mounted) setState(() => _isArabic = AppLanguage.isArabic);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_t[result.error] ?? _t['network']!)),
+        SnackBar(content: Text(_t[result.error] ?? result.error!)),
       );
     }
   }
@@ -118,71 +121,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Form(
                     key: _formKey,
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // شريط علوي: تبديل اللغة فقط
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            Material(
-                              color: AppColors.chip,
-                              borderRadius: BorderRadius.circular(12),
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(12),
-                                onTap: () =>
-                                    setState(() => _isArabic = !_isArabic),
-                                child: const Padding(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 10,
-                                  ),
-                                  child: Text(
-                                    'EN | عربي',
-                                    style: TextStyle(
-                                      color: AppColors.cream,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
+                        AuthHeader(
+                          title: _t['title']!,
+                          isArabic: _isArabic,
+                          onLanguage: () => setState(
+                              () => AppLanguage.isArabic = _isArabic = !_isArabic),
                         ),
-                        const SizedBox(height: 6),
-
-                        // اللوغو
-                        Image.asset(
-                          'lib/images/logo.png',
-                          height: 120,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, __, ___) => const Icon(
-                            Icons.menu_book_rounded,
-                            size: 80,
-                            color: AppColors.cream,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-
-                        const Text(
-                          'TIME FOR BOOKS',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.cream,
-                            letterSpacing: 2,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-
-                        Text(
-                          _t['title']!,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.gold,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
 
                         CustomTextField(
                           controller: _phoneController,
@@ -193,7 +139,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ? _t['phoneError']
                               : null,
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 20),
 
                         CustomTextField(
                           controller: _passwordController,
@@ -206,57 +152,36 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         const SizedBox(height: 20),
 
-                        // زر الدخول (أصغر من حقول الإدخال)
-                        SizedBox(
-                          width: 220,
-                          height: 44,
-                          child: ElevatedButton(
-                            onPressed: _loading ? null : _submit,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.gold,
-                              foregroundColor: AppColors.bgBottom,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            child: _loading
-                                ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                              ),
-                            )
-                                : Text(
-                              _t['loginBtn']!,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
+                        ElevatedButton(
+                          onPressed: _loading ? null : _submit,
+                          child: _loading
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Text(_t['loginBtn']!),
                         ),
                         const SizedBox(height: 12),
 
                         TextButton(
-                          onPressed: () {
-                            Navigator.push(
+                          onPressed: () async {
+                            await Navigator.push(
                               context,
                               MaterialPageRoute(
                                 builder: (context) =>
                                     RegisterScreen(isArabic: _isArabic),
                               ),
                             );
+                            if (mounted) {
+                              setState(() => _isArabic = AppLanguage.isArabic);
+                            }
                           },
                           child: Text(
                             _t['noAccount']!,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: AppColors.cream,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
                           ),
                         ),
                         const SizedBox(height: 16),

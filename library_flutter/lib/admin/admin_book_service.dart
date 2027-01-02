@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import '../app_language.dart';
 import '../token_storage.dart';
 import 'admin_book.dart';
 
@@ -99,6 +100,7 @@ class AdminBookService {
   static Future<Map<String, String>> _headers({bool auth = false}) async {
     final h = {
       'Accept': 'application/json',
+      'Accept-Language': AppLanguage.code,
       'Content-Type': 'application/json',
     };
     if (auth) {
@@ -113,8 +115,6 @@ class AdminBookService {
       res.bodyBytes.isEmpty ? {} : jsonDecode(utf8.decode(res.bodyBytes));
 
   static String _errorFrom(http.Response res) {
-    if (res.statusCode == 401) return 'انتهت الجلسة، سجّلي الدخول من جديد';
-    if (res.statusCode == 403) return 'هذا الحساب ليس لصاحب مكتبة';
     try {
       final d = _decode(res);
       if (res.statusCode == 422 && d is Map && d['errors'] is Map) {
@@ -123,7 +123,8 @@ class AdminBookService {
       }
       if (d is Map && d['message'] != null) return d['message'].toString();
     } catch (_) {}
-    return 'حدث خطأ (${res.statusCode})';
+    return AppLanguage.pick('حدث خطأ (${res.statusCode})',
+        'Something went wrong (${res.statusCode})');
   }
 
   static Future<T> _guard<T>(Future<T> Function() run) async {
@@ -132,7 +133,8 @@ class AdminBookService {
     } on AdminApiException {
       rethrow;
     } catch (_) {
-      throw const AdminApiException('تعذر الاتصال بالسيرفر');
+      throw AdminApiException(AppLanguage.pick(
+          'تعذر الاتصال بالسيرفر', 'Cannot reach the server'));
     }
   }
 

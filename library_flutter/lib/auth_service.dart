@@ -1,11 +1,12 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'app_language.dart';
 import 'app_state.dart';
 import 'token_storage.dart';
 
 class AuthResult {
   final bool ok;
-  final String? error; // 'phone_exists' | 'email_exists' | 'invalid_credentials' | 'not_verified' | 'not_borrower' | 'network'
+  final String? error; // 'phone_exists' | 'email_exists' | 'invalid_credentials' | 'not_verified' | 'not_borrower' | 'network' | رسالة السيرفر
   final String? token;
   final String? name;
   final String? email;
@@ -74,6 +75,7 @@ class AuthService {
           Uri.parse('$baseUrl/auth/logout'),
           headers: {
             'Accept': 'application/json',
+            'Accept-Language': AppLanguage.code,
             'Authorization': 'Bearer $token',
           },
         ).timeout(const Duration(seconds: 5));
@@ -87,10 +89,7 @@ class AuthService {
     if (errors is! Map || errors.isEmpty) {
       return const AuthResult.failure('network');
     }
-    final field = errors.keys.first;
-    final taken = errors[field].toString().contains('taken');
-    if (taken) return AuthResult.failure('${field}_exists');
-    return AuthResult.failure('${field}Error');
+    return AuthResult.failure((errors.values.first as List).first.toString());
   }
 
   static Future<AuthResult> _post(String path, Map<String, String> body) async {
@@ -99,6 +98,7 @@ class AuthService {
         Uri.parse('$baseUrl$path'),
         headers: {
           'Accept': 'application/json',
+          'Accept-Language': AppLanguage.code,
           'Content-Type': 'application/json',
         },
         body: jsonEncode(body),

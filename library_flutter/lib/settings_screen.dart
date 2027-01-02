@@ -1,5 +1,6 @@
 import 'app_background.dart';
 import 'app_colors.dart';
+import 'app_widgets.dart';
 import 'package:flutter/material.dart';
 
 import 'login_screen.dart';
@@ -69,7 +70,7 @@ onPressed: () => Navigator.pop(dialogContext, true),
 child: Text(
 _t['logout']!,
 style: const TextStyle(
-color: Colors.redAccent,
+color: AppColors.danger,
 fontWeight: FontWeight.bold,
 ),
 ),
@@ -141,15 +142,14 @@ margin: const EdgeInsets.only(bottom: 12),
 decoration: BoxDecoration(
 color: AppColors.chip,
 borderRadius: BorderRadius.circular(16),
-border: Border.all(color: const Color(0x80F8E7C9)),
 ),
 child: InkWell(
 borderRadius: BorderRadius.circular(16),
 onTap: onTap,
 child: Padding(
 padding: const EdgeInsets.symmetric(
-horizontal: 14,
-vertical: 14,
+horizontal: 16,
+vertical: 16,
 ),
 child: Row(
 children: [
@@ -167,7 +167,7 @@ fontWeight: FontWeight.w600,
 ),
 const Icon(
 Icons.arrow_forward_ios,
-color: AppColors.cream,
+color: AppColors.muted,
 size: 15,
 ),
 ],
@@ -187,33 +187,11 @@ body: AppBackground(
 child: SafeArea(
 child: Column(
 children: [
-// Header
-Padding(
-padding: const EdgeInsets.fromLTRB(8, 8, 16, 0),
-child: Row(
-children: [
-IconButton(
-icon: const Icon(
-Icons.arrow_back_ios_new,
-color: AppColors.cream,
-),
-onPressed: () => Navigator.pop(context),
-),
-Text(
-_t['title']!,
-style: const TextStyle(
-color: AppColors.cream,
-fontSize: 20,
-fontWeight: FontWeight.w800,
-),
-),
-],
-),
-),
+AppHeader(_t['title']!),
 
 Expanded(
 child: ListView(
-padding: const EdgeInsets.all(16),
+padding: const EdgeInsets.all(20),
 children: [
 // Profile
 _tile(

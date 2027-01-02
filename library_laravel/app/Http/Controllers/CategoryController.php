@@ -22,7 +22,7 @@ class CategoryController extends Controller
         $category = Category::create($request->validated());
         return response()->json([
             'status'  => true,
-            'message' => 'Category added',
+            'message' => __('messages.category_added'),
             'data'    => $category,
         ], 201);
     }
@@ -40,7 +40,7 @@ class CategoryController extends Controller
         $category->update($request->validated());
         return response()->json([
             'status'  => true,
-            'message' => 'Category updated',
+            'message' => __('messages.category_updated'),
             'data'    => $category,
         ]);
     }
@@ -50,14 +50,14 @@ class CategoryController extends Controller
         if ($category->books()->exists()) {
             return response()->json([
                 'status'  => false,
-                'message' => 'This category still has books',
+                'message' => __('messages.category_has_books'),
             ], 422);
         }
 
         $category->delete();
         return response()->json([
             'status'  => true,
-            'message' => 'Category deleted',
+            'message' => __('messages.category_deleted'),
         ]);
     }
 }

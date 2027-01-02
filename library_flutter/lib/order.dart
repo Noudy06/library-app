@@ -1,3 +1,4 @@
+import 'book.dart';
 import 'cart_item.dart';
 
 class Order {
@@ -22,11 +23,11 @@ class Order {
   });
 
   factory Order.fromJson(
-          Map<String, dynamic> j, Map<int, String> categoryNames) =>
+          Map<String, dynamic> j, Map<int, BookCategory> categories) =>
       Order(
         id: j['id'],
         items: [
-          for (final i in j['items']) CartItem.fromJson(i, categoryNames),
+          for (final i in j['items']) CartItem.fromJson(i, categories),
         ],
         location: j['location'],
         payment: j['payment_method'],

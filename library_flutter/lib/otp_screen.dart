@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'app_background.dart';
 import 'app_colors.dart';
+import 'app_language.dart';
+import 'app_widgets.dart';
 import 'custom_text_field.dart';
 import 'home_screen.dart';
 import 'otp_service.dart';
@@ -126,71 +128,14 @@ class _OtpScreenState extends State<OtpScreen> {
                   child: Form(
                     key: _formKey,
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // شريط علوي: تبديل اللغة فقط
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            Material(
-                              color: AppColors.chip,
-                              borderRadius: BorderRadius.circular(12),
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(12),
-                                onTap: () =>
-                                    setState(() => _isArabic = !_isArabic),
-                                child: const Padding(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 10,
-                                  ),
-                                  child: Text(
-                                    'EN | عربي',
-                                    style: TextStyle(
-                                      color: AppColors.cream,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
+                        AuthHeader(
+                          title: _t['title']!,
+                          isArabic: _isArabic,
+                          onLanguage: () => setState(
+                              () => AppLanguage.isArabic = _isArabic = !_isArabic),
                         ),
-                        const SizedBox(height: 6),
-
-                        // اللوغو
-                        Image.asset(
-                          'lib/images/logo.png',
-                          height: 120,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, __, ___) => const Icon(
-                            Icons.menu_book_rounded,
-                            size: 80,
-                            color: AppColors.cream,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-
-                        const Text(
-                          'TIME FOR BOOKS',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.cream,
-                            letterSpacing: 2,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-
-                        Text(
-                          _t['title']!,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.gold,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
 
                         CustomTextField(
                           controller: _codeController,
@@ -204,36 +149,17 @@ class _OtpScreenState extends State<OtpScreen> {
                         ),
                         const SizedBox(height: 20),
 
-                        // زر التأكيد (أصغر من حقول الإدخال)
-                        SizedBox(
-                          width: 220,
-                          height: 44,
-                          child: ElevatedButton(
-                            onPressed: _loading ? null : _submit,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.gold,
-                              foregroundColor: AppColors.bgBottom,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            child: _loading
-                                ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                              ),
-                            )
-                                : Text(
-                              _t['confirmBtn']!,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
+                        ElevatedButton(
+                          onPressed: _loading ? null : _submit,
+                          child: _loading
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Text(_t['confirmBtn']!),
                         ),
                         const SizedBox(height: 12),
 
@@ -242,11 +168,6 @@ class _OtpScreenState extends State<OtpScreen> {
                           child: Text(
                             _t['resend']!,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: AppColors.cream,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
                           ),
                         ),
                         const SizedBox(height: 16),

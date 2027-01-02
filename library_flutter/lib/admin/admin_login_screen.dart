@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../app_background.dart';
 import '../app_colors.dart';
+import '../app_language.dart';
 import '../custom_text_field.dart';
 import 'admin_auth_service.dart';
 import 'admin_shell.dart';
@@ -17,7 +18,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
 
-  bool _isArabic = true;
+  bool _isArabic = AppLanguage.isArabic;
   bool _loading = false;
   String? _error;
 
@@ -96,7 +97,8 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     borderRadius: BorderRadius.circular(12),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(12),
-                      onTap: () => setState(() => _isArabic = !_isArabic),
+                      onTap: () => setState(
+                          () => AppLanguage.isArabic = _isArabic = !_isArabic),
                       child: const Padding(
                         padding:
                         EdgeInsets.symmetric(horizontal: 14, vertical: 10),

@@ -19,6 +19,13 @@ class BookController extends Controller
         $query->where('category_id', $request->category_id);
     }
 
+    if ($request->filled('author')) {
+        $query->where(function ($q) use ($request) {
+            $q->where('author_ar', $request->author)
+              ->orWhere('author_en', $request->author);
+        });
+    }
+
     if ($request->filled('search')) {
         $word = '%' . $request->search . '%';
 
@@ -50,7 +57,7 @@ class BookController extends Controller
         $book = Book::create($request->validated());
         return response()->json([
         'status'  => true,
-        'message' => 'Book added',
+        'message' => __('messages.book_added'),
         'data'    => $book,
         ], 201);
         
@@ -77,7 +84,7 @@ class BookController extends Controller
         $book->update($request->validated());
         return response()->json([
             'status'  => true,
-            'message' => 'Book updated',
+            'message' => __('messages.book_updated'),
             'data'    => $book,
         ]);
     }
@@ -90,7 +97,7 @@ class BookController extends Controller
         $book->delete();
         return response()->json([
             'status'  => true,
-            'message' => 'Book deleted',
+            'message' => __('messages.book_deleted'),
         ]);
     }
 }

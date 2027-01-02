@@ -18,9 +18,9 @@ class CartItem {
       this.returnRequested = false});
 
   factory CartItem.fromJson(
-          Map<String, dynamic> j, Map<int, String> categoryNames) =>
+          Map<String, dynamic> j, Map<int, BookCategory> categories) =>
       CartItem(
-        Book.fromJson(j['book'], categoryNames),
+        Book.fromJson(j['book'], categories),
         returnDate: DateTime.parse(j['return_date']),
         returned: j['return_state'] == 'returned',
         id: j['id'],

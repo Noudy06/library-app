@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'app_background.dart';
 import 'app_colors.dart';
 import 'app_state.dart';
+import 'app_widgets.dart';
 import 'book.dart';
+import 'book_cover.dart';
 import 'book_details_screen.dart';
 import 'book_service.dart';
 
@@ -53,28 +55,12 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
         body: AppBackground(
           child: SafeArea(
             child: Column(children: [
-              // Header
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 8, 16, 0),
-                child: Row(children: [
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new,
-                        color: AppColors.cream),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                  Text(_t['title']!,
-                      style: const TextStyle(
-                          color: AppColors.cream,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800)),
-                ]),
-              ),
+              AppHeader(_t['title']!),
 
               Expanded(
                 child: _loading
                     ? const Center(
-                        child: CircularProgressIndicator(
-                            color: AppColors.cream))
+                        child: CircularProgressIndicator())
                     : ValueListenableBuilder<Set<int>>(
                         valueListenable: AppState.favorites,
                         builder: (_, favs, __) {
@@ -87,13 +73,13 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                               child: Text(
                                 _t['empty']!,
                                 style: const TextStyle(
-                                    color: AppColors.cream),
+                                    color: AppColors.muted, fontSize: 16),
                               ),
                             );
                           }
 
                           return ListView.builder(
-                            padding: const EdgeInsets.all(16),
+                            padding: const EdgeInsets.all(20),
                             itemCount: list.length,
                             itemBuilder: (_, i) {
                               final b = list[i];
@@ -103,8 +89,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                                 decoration: BoxDecoration(
                                   color: AppColors.chip,
                                   borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(
-                                      color: const Color(0x80F8E7C9)),
                                 ),
                                 child: InkWell(
                                   borderRadius: BorderRadius.circular(12),
@@ -117,26 +101,28 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                                     ),
                                   ),
                                   child: Row(children: [
-                                    const Icon(Icons.menu_book_rounded,
-                                        color: AppColors.cream, size: 34),
-                                    const SizedBox(width: 12),
+                                    SizedBox(
+                                        width: 56,
+                                        height: 79,
+                                        child: BookCover(b)),
+                                    const SizedBox(width: 16),
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          Text(b.name,
+                                          Text(b.name(widget.isArabic),
                                               style: const TextStyle(
                                                   color: AppColors.cream,
                                                   fontWeight:
-                                                      FontWeight.w700,
-                                                  fontSize: 15)),
+                                                      FontWeight.w600,
+                                                  fontSize: 17)),
                                           const SizedBox(height: 2),
                                           Text(
-                                              '${b.category} • ${b.author}',
+                                              '${b.categoryName(widget.isArabic)} • ${b.author(widget.isArabic)}',
                                               style: const TextStyle(
-                                                  color: AppColors.cream,
-                                                  fontSize: 12)),
+                                                  color: AppColors.muted,
+                                                  fontSize: 14)),
                                         ],
                                       ),
                                     ),

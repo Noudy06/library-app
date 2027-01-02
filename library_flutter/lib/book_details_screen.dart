@@ -3,6 +3,7 @@ import 'app_background.dart';
 import 'app_colors.dart';
 import 'app_state.dart';
 import 'book.dart';
+import 'book_cover.dart';
 
 class BookDetailsScreen extends StatelessWidget {
   final Book book;
@@ -10,21 +11,33 @@ class BookDetailsScreen extends StatelessWidget {
   const BookDetailsScreen({super.key, required this.book, this.isArabic = true});
 
   Map<String, String> get _t => isArabic
-      ? {'name': 'الاسم', 'category': 'التصنيف', 'author': 'المؤلف', 'price': 'السعر',
+      ? {'category': 'التصنيف', 'author': 'المؤلف', 'price': 'السعر',
     'copies': 'النسخ المتوفرة', 'desc': 'الوصف', 'add': 'إضافة إلى السلة',
     'added': 'تمت إضافة الكتاب إلى السلة بنجاح', 'exists': 'الكتاب موجود مسبقاً بالسلة',
     'out': 'غير متوفر حالياً'}
-      : {'name': 'Name', 'category': 'Category', 'author': 'Author', 'price': 'Price',
+      : {'category': 'Category', 'author': 'Author', 'price': 'Price',
     'copies': 'Available copies', 'desc': 'Description', 'add': 'Add to Stack',
     'added': 'Book added to stack successfully', 'exists': 'Already in your stack',
     'out': 'Out of stock'};
 
-  Widget _row(String k, String v) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 6),
-    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      SizedBox(width: 110, child: Text(k, style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold))),
-      Expanded(child: Text(v, style: const TextStyle(color: AppColors.cream))),
-    ]),
+  Widget _fact(String label, String value, {bool divider = true}) => Expanded(
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+      decoration: BoxDecoration(
+        border: divider
+            ? const BorderDirectional(start: BorderSide(color: AppColors.line))
+            : null,
+      ),
+      child: Column(children: [
+        Text(value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: AppColors.gold, fontSize: 20, fontWeight: FontWeight.w600)),
+        Text(label,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.muted, fontSize: 14)),
+      ]),
+    ),
   );
 
   @override
@@ -36,12 +49,12 @@ class BookDetailsScreen extends StatelessWidget {
         backgroundColor: AppColors.bgBottom,
         body: AppBackground(
           child: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(children: [
-                Row(children: [
+            child: Column(children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
+                child: Row(children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.cream),
+                    icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.cream, size: 20),
                     onPressed: () => Navigator.pop(context),
                   ),
                   const Spacer(),
@@ -50,36 +63,63 @@ class BookDetailsScreen extends StatelessWidget {
                     builder: (_, f, __) => IconButton(
                       tooltip: isArabic ? 'المفضلة' : 'Favorite',
                       icon: Icon(f.contains(book.id) ? Icons.star : Icons.star_border,
-                          color: AppColors.gold, size: 30),
+                          color: AppColors.gold, size: 28),
                       onPressed: () => AppState.toggleFavorite(book),
                     ),
                   ),
                 ]),
-                Container(
-                  width: 160, height: 220,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFC99A5B),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.cream),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: SizedBox(
+                          width: 192,
+                          height: 270,
+                          child: BookCover(book, title: book.name(isArabic)),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      Text(book.name(isArabic),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: AppColors.cream, fontSize: 28, fontWeight: FontWeight.w600)),
+                      Text(book.author(isArabic),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: AppColors.muted, fontSize: 18)),
+                      const SizedBox(height: 24),
+                      Container(
+                        decoration: BoxDecoration(
+                            color: AppColors.chip, borderRadius: BorderRadius.circular(16)),
+                        child: IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _fact(_t['category']!, book.categoryName(isArabic), divider: false),
+                              _fact(_t['price']!, book.price.toStringAsFixed(2)),
+                              _fact(_t['copies']!, '${book.copies}'),
+                            ],
+                          ),
+                        ),
+                      ),
+                      if (book.description(isArabic).isNotEmpty) ...[
+                        const SizedBox(height: 24),
+                        Text(_t['desc']!,
+                            style: const TextStyle(color: AppColors.cream, fontSize: 17, fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 4),
+                        Text(book.description(isArabic),
+                            style: const TextStyle(color: AppColors.muted, fontSize: 17, height: 1.7)),
+                      ],
+                    ],
                   ),
-                  child: const Icon(Icons.menu_book_rounded, color: AppColors.cream, size: 60),
                 ),
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(color: AppColors.chip, borderRadius: BorderRadius.circular(16)),
-                  child: Column(children: [
-                    _row(_t['name']!, book.name),
-                    _row(_t['category']!, book.category),
-                    _row(_t['author']!, book.author),
-                    _row(_t['price']!, book.price.toStringAsFixed(2)),
-                    _row(_t['copies']!, '${book.copies}'),
-                    _row(_t['desc']!, book.description),
-                  ]),
-                ),
-                const SizedBox(height: 20),
-                SizedBox(
-                  width: double.infinity, height: 54,
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                child: SizedBox(
+                  width: double.infinity,
                   child: ElevatedButton(
                     onPressed: !inStock
                         ? null
@@ -88,18 +128,11 @@ class BookDetailsScreen extends StatelessWidget {
                       ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text(ok ? _t['added']! : _t['exists']!)));
                     },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.gold,
-                      foregroundColor: AppColors.bgBottom,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                    ),
-                    child: Text(inStock ? _t['add']! : _t['out']!,
-                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                    child: Text(inStock ? _t['add']! : _t['out']!),
                   ),
                 ),
-              ]),
-            ),
+              ),
+            ]),
           ),
         ),
       ),
